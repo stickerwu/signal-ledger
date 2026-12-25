@@ -33,7 +33,7 @@ function harness(desktop = true) {
     return mock.status;
   }};
   vm.runInNewContext(script, {window:win, document:{getElementById:id => node(id.replace(/^app-update-/,''))},
-    openSettings:() => visits.push('settings'), setSettingsTab:id => visits.push(id),
+    openSettings:tab => visits.push('settings', tab),
     setTimeout:(fn,ms) => { timers.set(fn,ms); return fn; }, clearTimeout:fn => timers.delete(fn)});
   async function poll() {
     assert.equal(timers.size,1,'there must be only one status poll');
@@ -88,7 +88,7 @@ async function run() {
   let finishRead;
   mock.statusRead = () => new Promise(resolve => { finishRead = resolve; });
   node('install').emit(); node('confirm').emit();
-  node('settings-dialog').emit('close');
+  node('window').emit('ledger:leave-update');
   finishRead({running_count:0}); await flushed();
   assert.equal(calls.some(c=>c[0]==='app_update_install'),false,'close cancels pending confirmation');
   node('install').emit(); assert.equal(node('confirmation').hidden,false);

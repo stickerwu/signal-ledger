@@ -8,8 +8,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PyInstaller.archive.readers import CArchiveReader
-
 from desktop_paths import BIN_DIR, EXE, ROOT, binary, host_triple
 
 
@@ -24,14 +22,15 @@ RESOURCE_PATTERNS = (
     'vendor/lm-detector/LICENSE', 'vendor/lm-detector/*.mjs',
     'vendor/lm-detector/rerank.wasm', 'vendor/lm-detector/shared_detector.bin',
     'vendor/lm-detector/bank.json', 'vendor/lm-detector/self-test.json',
-    'vendor/lm-detector/provenance.json', 'ui/easyui/LICENSE', 'ui/THIRD-PARTY-NOTICES.txt',
+    'vendor/lm-detector/provenance.json', 'ui/BeUI-LICENSE.txt', 'ui/THIRD-PARTY-NOTICES.txt',
 )
 
 
 def runtime_files():
-    for name in ('easyui.js', 'easyui.css', 'dashboard.css'):
-        if not (ROOT / 'web' / 'assets' / name).is_file():
-            raise SystemExit('Run npm run build to generate the dashboard assets first.')
+    for name in ('beui.js', 'beui.css', 'dashboard.css'):
+        asset = ROOT / 'web' / 'assets' / name
+        if not asset.is_file() or not asset.stat().st_size:
+            raise SystemExit(f'Missing or empty {name}. Run npm run build to generate the dashboard assets first.')
     provenance = json.loads((ROOT / 'vendor/provenance.json').read_bytes())
     for name, key in (('unified_bank.json', 'bankSha256'), ('fingerprint-core-v6.mjs', 'scorerSha256')):
         if hashlib.sha256((ROOT / 'vendor' / name).read_bytes()).hexdigest() != provenance[key]:
@@ -41,6 +40,8 @@ def runtime_files():
         if not matches:
             raise SystemExit(f'Missing runtime resource: {pattern}')
         for path in matches:
+            if path.name in ('easyui.js', 'easyui.css'):
+                continue  # Ignore stale bundles from pre-Vue builds.
             if not path.is_file() or path.resolve() != path or path.name.startswith('.'):
                 raise SystemExit(f'Unexpected resource: {path.relative_to(ROOT)}')
             yield path.relative_to(ROOT)
@@ -61,6 +62,8 @@ def native_node(triple):
 
 
 def freeze(folder):
+    from PyInstaller.archive.readers import CArchiveReader
+
     files = list(runtime_files())
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onefile', '--console',
                '--noupx', '--name', 'ledger-service', '--log-level', 'WARN',

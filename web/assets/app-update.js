@@ -129,8 +129,7 @@
 
   trigger.addEventListener('click', () => {
     if (trigger.disabled || trigger.hidden) return;
-    openSettings();
-    setSettingsTab('about', true);
+    openSettings('about');
   });
   el('auto').addEventListener('change', () => {
     if (!el('auto').disabled) request('settings', {auto:el('auto').checked, source:status.source});
@@ -157,7 +156,7 @@
   el('confirm').addEventListener('click', () => {
     if (confirmation && running === 0) request('install', {version:confirmation});
   });
-  document.getElementById('settings-dialog').addEventListener('close', () => {
+  window.addEventListener('ledger:leave-update', () => {
     if (confirmation) { confirmation = null; render(); }
   });
   window.addEventListener('ledger:state', ({detail}) => {

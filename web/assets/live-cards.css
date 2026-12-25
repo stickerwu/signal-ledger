@@ -1,0 +1,40 @@
+/* BeUI buttons contain a single channel-body grid; allow the content to wrap. */
+.compare-grid .channel-card.be-button {
+  display: block;
+  height: auto;
+  min-width: 0;
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+  --beui-foreground: var(--compare-ink);
+}
+.compare-grid .channel-card.be-button.is-selected {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.compare-grid .channel-card.is-selected .compare-name svg { color: var(--accent) }
+.compare-grid .channel-card .channel-body { width: 100%; min-width: 0 }
+.compare-grid .compare-result > span { min-width: 0; overflow-wrap: anywhere }
+.compare-grid .compare-badge { justify-self: end }
+.compare-channels .compare-toggle.be-button { gap: 6px; border-radius: 8px }
+.channel-overview-empty { flex-wrap: wrap; color: var(--compare-secondary) }
+.channel-overview-empty .be-button.text-button {
+  --beui-muted-foreground: var(--accent);
+  font-size: 13px;
+  border-radius: 8px;
+}
+.live-metrics.stat-grid { margin: 12px 0 22px; gap: 12px }
+.live-metrics .stat-card { min-width: 0; padding: 14px 16px; box-shadow: none }
+.live-metrics .stat-top, .live-metrics .stat-card small { color: var(--compare-secondary); font-size: 12px; line-height: 1.5 }
+.live-metrics .stat-top svg { color: #74798a }
+.live-metrics .stat-card strong { letter-spacing: normal; line-height: 1.25; margin: 6px 0 4px; font-size: 25px }
+@container (min-width: 666px) and (max-width: 790px) {
+  .compare-grid[data-count="3"] .compare-badge { justify-self: start }
+}
+@media (max-width: 940px) {
+  .live-metrics.stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .live-metrics .stat-card { padding: 11px 12px }
+}
+@media (max-width: 380px) {
+  .live-metrics .stat-top svg { display: none }
+}

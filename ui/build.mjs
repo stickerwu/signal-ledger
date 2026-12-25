@@ -1,12 +1,19 @@
-import {build} from 'esbuild';
-import {execFileSync} from 'node:child_process';
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
-mkdirSync('web/assets',{recursive:true});
-await build({entryPoints:['ui/main.tsx'],bundle:true,minify:true,format:'iife',outfile:'web/assets/easyui.js',
- jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},legalComments:'eof'});
-execFileSync(process.execPath,['node_modules/@tailwindcss/cli/dist/index.mjs','-i','ui/tailwind.css','-o','web/assets/easyui.css','--minify'],{stdio:'inherit'});
-// Serve one ordered stylesheet so critical layout rules arrive together.
-const styles=['assets/easyui','style','redesign','assets/focus-timeline','assets/observation-readability',
- 'assets/modal','assets/plan-workflow','assets/compare-header','assets/comparison-cards',
- 'assets/compare-brush','assets/compare-changes','assets/comparison','assets/compare-matches','assets/providers','assets/app-update'];
+import {build} from 'vite';
+import vue from '@vitejs/plugin-vue';
+import {readFileSync,writeFileSync} from 'node:fs';
+
+// Compile the templates ahead of time: the local webview has a self-only script policy.
+await build({
+  configFile:false,publicDir:false,plugins:[vue()],
+  define:{'process.env.NODE_ENV':JSON.stringify('production')},
+  build:{target:'es2022',outDir:'web/assets',emptyOutDir:false,
+    lib:{entry:'ui/main.ts',name:'LedgerUI',formats:['iife'],fileName:()=> 'beui.js',cssFileName:'beui'},
+    cssCodeSplit:false,reportCompressedSize:false}
+});
+// One ordered sheet keeps the native title bar and the page in sync on first paint.
+const styles=['assets/reset','style','redesign','assets/focus-timeline','assets/observation-readability',
+ 'assets/plan-workflow','assets/compare-header','assets/comparison-cards','assets/compare-brush',
+ 'assets/compare-changes','assets/comparison','assets/compare-matches','assets/app-update',
+ 'assets/beui','assets/workspace','assets/live-cards','assets/automation-page','assets/temporary-page',
+ 'assets/providers-page','assets/settings-page'];
 writeFileSync('web/assets/dashboard.css',styles.map(name=>readFileSync('web/'+name+'.css','utf8').replaceAll('\r\n','\n').trimEnd()).join('\n')+'\n');

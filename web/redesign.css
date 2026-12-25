@@ -1,4 +1,4 @@
-/* EasyUI monochrome surfaces, adapted to the local monitoring workspace. */
+/* Base styles for the observation and history pages. */
 :root {
  --bg:#fff;--surface:#f6f6f7;--surface-raised:#f3f3f5;--surface-hover:#ededf0;
  --text-primary:#202126;--text-secondary:#62646e;--text-muted:#9698a0;

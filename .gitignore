@@ -22,8 +22,8 @@ src-tauri/gen/
 *.local.json
 .DS_Store
 Thumbs.db
-web/assets/easyui.js
-web/assets/easyui.css
+web/assets/beui.js
+web/assets/beui.css
 web/assets/dashboard.css
 src-tauri/icons/android/
 src-tauri/icons/ios/

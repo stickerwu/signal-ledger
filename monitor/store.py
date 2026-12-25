@@ -27,6 +27,7 @@ class Store:
           WHERE state IN ('running','queued');
         CREATE INDEX IF NOT EXISTS run_history ON runs(target_id,finished_at DESC);
         CREATE INDEX IF NOT EXISTS automatic_history ON runs(target_id,started_at DESC) WHERE source='automatic';
+        CREATE INDEX IF NOT EXISTS temporary_history ON runs(started_at DESC,id DESC) WHERE source='temporary';
         CREATE TABLE IF NOT EXISTS adaptive_state(
           target_id TEXT PRIMARY KEY REFERENCES targets(id),bank_commit TEXT,
           probe_context_json TEXT,streak INTEGER NOT NULL);
@@ -222,6 +223,25 @@ class Store:
             rows=self.db.execute('SELECT * FROM runs WHERE target_id=? AND never_started=0 AND started_at>=? ORDER BY started_at DESC,id DESC LIMIT ? OFFSET ?',
                 (target_id,since,max(1,min(1000,int(limit))),max(0,int(offset)))).fetchall()
             return [self._run(r) for r in rows]
+
+    def temporary_history(self,limit=100,offset=0):
+        limit=max(1,min(1000,int(limit)));offset=max(0,int(offset))
+        with self.lock:
+            total=self.db.execute("SELECT COUNT(*) FROM runs WHERE source='temporary'").fetchone()[0]
+            if offset>=total:return {'total':total,'items':[]}
+            rows=self.db.execute('''SELECT r.id,r.target_id,t.provider_name,t.provider_id,t.model,
+                r.state,r.signal,r.started_at,r.finished_at,r.progress,r.error,r.score_json,r.fingerprint_source
+                FROM runs r JOIN targets t ON t.id=r.target_id WHERE r.source='temporary'
+                ORDER BY r.started_at DESC,r.id DESC LIMIT ? OFFSET ?''',(limit,offset)).fetchall()
+        items=[]
+        for row in rows:
+            observation=self.observation(self._run(row))
+            item={key:row[key] for key in ('id','target_id','provider_name','provider_id','model',
+                'state','signal','started_at','finished_at','progress','error')}
+            item.update(candidate=observation['candidate'],candidate_label=observation['candidate_label'] or observation['candidate'],
+                        probability=observation['probability'],bank_source=observation['bank_source'])
+            items.append(item)
+        return {'total':total,'items':items}
 
     def history_summary(self,target_id,days=None):
         with self.lock:

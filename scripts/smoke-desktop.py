@@ -33,6 +33,22 @@ def seed_test_banks(data):
         (data / f'{prefix}-update-status.json').write_text(json.dumps({'state':'current', 'last_checked':time.time()}), 'utf-8')
 
 
+def check_assets(page, get):
+    # The component styles are also concatenated into dashboard.css.
+    for asset in ('/assets/dashboard.css', '/assets/beui.js'):
+        if asset.encode('ascii') not in page:
+            raise RuntimeError(f'Dashboard does not reference {asset}')
+    styles = {}
+    for asset in ('/assets/dashboard.css', '/app.js', '/assets/beui.js', '/assets/beui.css'):
+        content = get(asset).strip()
+        if not content:
+            raise RuntimeError(f'Empty asset: {asset}')
+        if asset.endswith('.css'):
+            styles[asset] = content.replace(b'\r\n', b'\n')
+    if styles['/assets/beui.css'] not in styles['/assets/dashboard.css']:
+        raise RuntimeError('Packaged dashboard.css is missing the current BeUI styles.')
+
+
 def check_page(port):
     def get(path, token=None):
         connection = http.client.HTTPConnection('127.0.0.1', port, timeout=12)
@@ -51,9 +67,7 @@ def check_page(port):
     token = re.search(rb'name="monitor-token" content="([a-zA-Z0-9_-]+)"', page)
     if not token or b'__PAGE_TOKEN__' in page:
         raise RuntimeError('Missing desktop dashboard bootstrap metadata.')
-    for asset in ('/assets/dashboard.css', '/app.js', '/assets/easyui.js'):
-        if not get(asset):
-            raise RuntimeError(f'Empty asset: {asset}')
+    check_assets(page, get)
     state = json.loads(get('/api/state', token[1].decode('ascii')))
     if state['targets'] or state['running_count'] or state['settings']['auto_enabled'] or state['catalog']['router_ready']:
         raise RuntimeError('Expected an isolated, empty offline dashboard.')

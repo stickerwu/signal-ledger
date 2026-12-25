@@ -1,7 +1,6 @@
 /* One frame for the browser and desktop webview. Native controls mount on Windows. */
 :root{--frame:46px;--rail:clamp(184px,15vw,220px);--canvas:#f5f5f8;--divider:#e1e2e9;scroll-padding-top:calc(var(--frame) + 10px)}
 :root[data-nav=compact]{--rail:58px}
-:root[data-native-frame=windows]{--tools-inset:144px}
 .skip-workspace{position:fixed;z-index:19;top:5px;left:8px;transform:translateY(-150%);background:white;padding:6px 10px;border-radius:6px}
 .skip-workspace:focus{transform:none}
 .compare-header{position:sticky;top:0;z-index:16;height:var(--frame);display:flex;background:var(--canvas);user-select:none}
@@ -17,7 +16,6 @@
 .compare-tools-trigger,#sidebar-toggle{display:grid;place-items:center;border:0;background:none;color:#40424d;width:32px;height:32px;border-radius:7px;flex:none}
 .compare-tools-trigger img{width:17px;opacity:.72}
 .compare-tools-trigger:hover,#sidebar-toggle:hover{background:#e7e7ed}
-.compare-topbar:has(#compare-tools:popover-open) [popovertarget=compare-tools]:not([popovertargetaction]){background:#e7e7ed}
 .sidebar-nav{position:fixed;inset:var(--frame) auto 0 0;width:var(--rail);display:flex;flex-direction:column;gap:3px;padding:3px 10px 10px;background:var(--canvas);z-index:15;border-right:1px solid var(--divider);overflow-y:auto;overscroll-behavior:contain}
 .nav-group-title{margin:12px 11px 4px;font-size:12px;color:#666b7a;line-height:20px}
 .nav-group-title:not(:first-child){margin-top:22px}
@@ -41,34 +39,6 @@
 .ledger-main{box-sizing:border-box;width:100%;max-width:1440px;padding:0 clamp(18px,2.6vw,42px) 24px;margin:0 auto;outline:none}
 .ledger-main #overview-view,.ledger-main #automation-view{max-width:none}
 .compare-sr{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
-/* Keep navigation below the drawer's backdrop (20) and the history drawer (21). */
-#history-drawer:not(.hidden){display:flex;flex-direction:column;overflow:hidden}
-#history-drawer .drawer-header{flex:none;align-items:center;padding:16px 26px;overflow-wrap:anywhere}
-#history-drawer .drawer-header .icon-button{width:36px;height:36px;flex:none}
-#history-drawer .drawer-header h2{margin:2px 0 3px}
-#history-drawer .drawer-body{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
-#history-drawer #probe-detail{scroll-margin-top:12px}
-@media(max-width:620px),(max-height:560px){
- #history-drawer .drawer-header{padding:10px 14px}
- #history-drawer .drawer-header .eyebrow{display:none}
- #history-drawer .drawer-header h2{font-size:18px}
- #history-drawer .drawer-header p{font-size:12px}
-}
-/* Native popover handles outside clicks, Escape and focus return. */
-#compare-tools{
- position:fixed;inset:50px var(--tools-inset,12px) auto auto;margin:0;
- width:min(374px,calc(100% - 32px));max-height:calc(100dvh - 84px);overflow:auto;
- padding:4px 17px;border:1px solid #dce0eb;border-radius:13px;box-shadow:0 12px 38px #18204520;
- color:#333949;background:white;font-size:14px;
-}
-#compare-tools>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-#compare-tools>div+div{border-top:1px solid #e6e8f0}
-#compare-tools .button{min-height:36px;font-size:13px}
-#compare-tools .bank-pill{display:grid;grid-template-columns:auto 1fr;gap:4px 7px;color:#333949;font-size:13px}
-#compare-tools .sync-label{grid-column:2;border:0;margin:0;padding:0}
-#compare-tools .compare-tools-row button:not(.button){display:flex;align-items:center;justify-content:center;gap:8px;flex:1;border:none;border-radius:7px;background:none;min-height:38px}
-#compare-tools .compare-tools-row button:not(.button):hover{background:#f3f4fa}
-#compare-tools .compare-local-note{font-size:12px;color:#666c7e;font-variant-numeric:tabular-nums}
 #bank-message:not(.hidden){display:flex;align-items:center;gap:10px;justify-content:space-between;height:auto;margin:0 0 12px;padding:7px 12px;background:#eeeff7;color:#41495e;border-radius:8px;text-align:left;font-size:12px}
 #bank-message.update-error{color:#82450e;background:#fff3e4}
 #bank-message button{color:inherit;white-space:nowrap;font-weight:600;padding:3px 0}

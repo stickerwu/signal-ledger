@@ -1,0 +1,91 @@
+.settings-page {
+  --beui-primary: #514bea;
+  --beui-primary-foreground: #fff;
+  --beui-background: #fff;
+  --beui-foreground: #232537;
+  --beui-muted-foreground: #606678;
+  --beui-border: #dcdfe8;
+  --beui-ring: #8d89f2;
+  padding: 18px 0;
+  color: var(--beui-foreground);
+  font-size: 13px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.settings-page :is(h1,h2,p,dl,dd) { margin: 0 }
+.settings-page h1 { font-size: 24px; line-height: 1.4; font-weight: 650; letter-spacing: -.4px }
+.settings-page h2 { font-size: 16px; font-weight: 620; letter-spacing: -.15px }
+.settings-page :is(.prefs-heading,.prefs-actions,.prefs-row,.prefs-value,.prefs-bank header,.prefs-bank footer,.prefs-note,.plan-number) {
+  display: flex; align-items: center; gap: 10px;
+}
+.settings-page :is(.prefs-heading,.prefs-row) { justify-content: space-between; gap: 14px }
+.settings-page .prefs-heading { flex-wrap: wrap; margin: 0 0 16px }
+.settings-page .prefs-heading:has(.is-dirty) {
+  position: sticky; top: var(--frame,46px); z-index: 3; background: var(--canvas,#f6f7fa);
+  box-shadow: 0 8px var(--canvas,#f6f7fa);
+}
+.settings-page input { scroll-margin-top: calc(var(--frame,46px) + 92px) }
+.settings-page :is(.prefs-heading,.prefs-row,.prefs-bank) p { color: #606678; line-height: 1.65; overflow-wrap: anywhere }
+.settings-page .prefs-heading p, .settings-page .prefs-row div p { margin-top: 4px }
+.settings-page .prefs-actions { flex-wrap: wrap; gap: 8px }
+.settings-page .prefs-actions span { margin-right: 4px; font-size: 12px; color: #646a7b }
+.settings-page .prefs-actions .is-dirty, .settings-page .prefs-warning { color: #905308 }
+.settings-page .be-button[data-size=sm] { height: 34px; padding-inline: 13px; gap: 6px; font-size: 13px; border-radius: 8px }
+.settings-page .be-button[data-variant=outline] { background: white }
+.settings-page .prefs-card { padding: 8px 22px 22px; border: 1px solid #dfe1ea; border-radius: 12px; background: #fff }
+.settings-page .be-tabs { width: 100%; margin-bottom: 3px }
+.settings-page #settings-tabs { gap: 24px; border-bottom: 1px solid #e7e8ef }
+.settings-page #settings-tabs .be-trigger { padding: 10px 0 13px; font-size: 14px; white-space: nowrap }
+.settings-page #settings-tabs .be-trigger[aria-selected=true] { color: #453fd4; font-weight: 600 }
+.settings-page :is(#settings-error,.prefs-warning) { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #fff7e9; overflow-wrap: anywhere }
+.settings-page #settings-error { color: #a02837; background: #fff0f2 }
+.settings-page .prefs-row { padding: 20px 0 }
+.settings-page :is(.prefs-row+.prefs-row,.prefs-channel,.prefs-definitions div+div) { border-top: 1px solid #e8eaf0 }
+.settings-page .prefs-row :is(label,b) { font-weight: 580; font-size: 14px; overflow-wrap: anywhere }
+.settings-page .prefs-value { flex: none; min-width: 138px; color: #596074 }
+.settings-page .prefs-value .be-input { width: 94px }
+.settings-page .be-input-field { height: 36px; background: white; border-radius: 8px }
+.settings-page input.be-input-native { height: 100%; width: 100%; padding: 0 6px 0 10px; border: 0; font-size: 14px; background: transparent }
+.settings-page .be-input-native:focus-visible { outline: 0 }
+.settings-page .be-input-field[data-state=focused] { border-color: #7771e8; box-shadow: 0 0 0 2px #514bea18 }
+.settings-page .prefs-note { align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: #f5f5fb; color: #51566e; line-height: 1.65 }
+.settings-page .prefs-note svg { margin-top: 3px; flex: none }
+.settings-page .prefs-channel { padding: 15px 0; scroll-margin-top: 70px }
+.settings-page .prefs-channel:last-child { padding-bottom: 0 }
+.settings-page .prefs-channel .prefs-row { padding: 0 0 10px }
+.settings-page .prefs-channel small { margin-left: 12px; color: #656b7e; font-size: 12px; white-space: nowrap }
+.settings-page .be-switch-wrap { flex: none; gap: 8px; flex-direction: row-reverse; font-size: 13px }
+.settings-page .schedule-editor { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin: 0; padding: 10px 12px; border-radius: 8px; background: #f6f6fb; color: #525970 }
+.settings-page .schedule-modes { display: flex; padding: 3px; border-radius: 8px; background: #e7e8f2 }
+.settings-page .schedule-modes .be-button { height: 30px; border-radius: 6px; padding-inline: 12px }
+.settings-page .schedule-modes button[aria-pressed=true] { color: #fff; background: #514bea }
+.settings-page .plan-number { gap: 6px; white-space: nowrap }
+.settings-page .plan-number .be-input { width: 72px }
+.settings-page .plan-number .be-input-field { height: 32px }
+.settings-page .schedule-error { flex-basis: 100%; color: #a02837 }
+.settings-page :is(#settings-panel-banks,#settings-panel-about) { padding-top: 18px }
+.settings-page .prefs-banks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(360px,100%),1fr)); gap: 16px; margin-top: 16px }
+.settings-page .prefs-bank { display: flex; flex-direction: column; gap: 5px; padding: 18px; border: 1px solid #e0e2eb; border-radius: 10px }
+.settings-page .prefs-bank header { flex-wrap: wrap; gap: 8px; margin-bottom: 8px }
+.settings-page .prefs-bank header svg { color: #514bea }
+.settings-page .prefs-bank .be-switch-wrap { margin-left: auto }
+.settings-page .prefs-bank .is-error { color: #a02837 }
+.settings-page .prefs-bank footer { margin-top: auto; padding-top: 11px; flex-wrap: wrap; gap: 4px }
+.settings-page .prefs-definitions div { display: grid; grid-template-columns: 135px minmax(0,1fr); gap: 10px; padding: 16px 0; line-height: 1.8 }
+.settings-page .prefs-definitions dt { font-weight: 600 }
+.settings-page .prefs-definitions dd { color: #596074 }
+@media(max-width:650px) {
+  .settings-page .prefs-heading:has(.is-dirty) { position: static; box-shadow: none }
+  .settings-page input { scroll-margin-top: calc(var(--frame,46px) + 12px) }
+  .settings-page .prefs-card { padding: 6px 14px 15px }
+  .settings-page #settings-tabs { gap: 14px }
+  .settings-page #settings-tabs .be-trigger { font-size: 13px }
+  .settings-page .prefs-row { gap: 10px; padding: 16px 0 }
+  .settings-page .prefs-row:has(.prefs-value), .settings-page #settings-panel-channels > .prefs-row { flex-direction: column; align-items: flex-start }
+  .settings-page .prefs-value { width: 100% }
+  .settings-page .prefs-value .be-input { flex: 1 }
+  .settings-page .schedule-editor { gap: 10px; padding: 8px }
+  .settings-page .prefs-channel small { display: block; margin: 2px 0 0 }
+  .settings-page .prefs-bank { padding: 12px }
+  .settings-page .prefs-definitions div { grid-template-columns: 1fr; gap: 4px }
+}

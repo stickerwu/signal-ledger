@@ -16,7 +16,9 @@
 
 1. **接入模型。** 默认从本机 Magpie 的 `127.0.0.1:3425/v1/models` 读取线路。没有 Magpie 也可以在「供应商 → 添加供应商」填写接口地址、协议、密钥和模型 ID，每行一个模型。保存供应商不会发起检测。
 2. **选择线路。** 在「临时检测」中搜索模型，勾选要比较的渠道。每条线路每轮最多发送 3 个请求，开始前会显示总数。使用对应账号的额度，临时结果写入本机历史，不加入定时计划。
-3. **查看依据。** 在「模型观测」中选时间范围、缩放时间线，或从「当前识别结果 → 变化历史」打开单次详情。历史可导出为 JSON。
+3. **查看依据。** 在「模型观测」中缩放时间线、展开逐次匹配；从「线路与历史 → 变化历史」查看单次探针，或在「临时检测 → 检测历史」重选线路。历史可导出为 JSON。
+
+侧栏直接切换各工作页。模型选择、搜索和未保存的设置会在切页时保留。进入「异常与恢复」可按状态筛选最近 100 条事件，点「查看探针」核对当时的结果。
 
 支持 OpenAI Responses、Chat Completions 和 Anthropic Messages 的流式文本接口。基础地址示例：`https://api.example.com/v1`，缺少 `/v1` 时自动补齐。远程接口须使用 HTTPS，本机回环地址也可使用 HTTP。自定义 Magpie 端口可在启动前设置 `MAGPIE_PORT`。
 
@@ -73,6 +75,6 @@ WSL2 中的 `127.0.0.1` 通常指向当前 Linux 环境。如果 Magpie 在 Wind
 - **密钥。** `providers.local.json` 在 Windows 上使用用户级 DPAPI 保护密钥，macOS 和 Linux 使用权限为 `0600` 的本机明文文件。不要分享数据目录。历史导出包含探针和回答，不包含供应商密钥。
 - **更新。** 模型请求发往所选线路。默认每 24 小时从 GitHub 检查 [ModelTrace](https://github.com/xqy2006/ModelTrace) 和 [LM Detector](https://github.com/Ikaleio/lm-detector) 的指纹数据。仅启用通过兼容性检查和本机自检的数据。可在「系统设置 → 指纹库」关闭自动更新、手动检查或回退。
 
-[构建与图标生成](docs/build.md) · [ModelTrace 授权](vendor/MODELTRACE-LICENSE.txt) · [LM Detector 授权](vendor/lm-detector/LICENSE) · [EasyUI 授权](ui/easyui/LICENSE) · [前端依赖说明](ui/THIRD-PARTY-NOTICES.txt) · [Lucide 图标授权](web/icons/LICENSE)
+[构建与图标生成](docs/build.md) · [ModelTrace 授权](vendor/MODELTRACE-LICENSE.txt) · [LM Detector 授权](vendor/lm-detector/LICENSE) · [BeUI Vue 授权](ui/BeUI-LICENSE.txt) · [前端依赖说明](ui/THIRD-PARTY-NOTICES.txt) · [Lucide 图标授权](web/icons/LICENSE)
 
 安装包的 `notices` 目录另含随包运行时授权。

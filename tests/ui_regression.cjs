@@ -13,13 +13,7 @@ async function main(){
  context.fixture.banks={modeltrace:{name:'ModelTrace',models:['gpt-6-astra'],commit:'primary'},'lm-detector':{name:'LM Detector',models:['gpt-6-astra','gemini-4-carbon'],commit:'secondary',aliases:{'gpt-6.1-sol':'gpt-6-astra'},model_labels:{'gpt-6-astra':'gpt-6-astra/6.1-sol'}}};
  vm.runInContext('state=fixture;renderBankSources()',context);
  assert.match(element('bank-version').textContent,/ModelTrace 1.*LM Detector 2/);
- element('target-bank').value='lm-detector';
- vm.runInContext("editingTarget='A';fillTargetExpectations('')",context);
- assert.match(element('target-expected').innerHTML,/gemini-4-carbon/);
- assert.match(element('target-bank-note').textContent,/不能区分/);
- vm.runInContext("fillTargetExpectations('gpt-6.1-sol')",context);
- assert.equal(element('target-expected').value,'gpt-6.1-sol','LM group canonicalization rewrote manual expectation');
- assert.match(element('target-expected').innerHTML,/value="gpt-6.1-sol"/);
+ // BeUI editor, alias preservation and grouped labels: see navigation.ui.mjs.
  context.fixture.catalog.providers=[{id:target.provider_id,name:'oneapi-res',active:true,models:[{model:target.model,protocol:'messages',efforts:['low','high']}]}];
  vm.runInContext('renderRows()',context);
  assert.match(element('target-rows').innerHTML,/Messages/,'result cards must identify native protocol');
@@ -202,8 +196,8 @@ async function main(){
  target.signal='stale';vm.runInContext('render()',context);assert.match(element('target-rows').innerHTML,/badge stale/);
  // An old detail response must not overwrite a newly selected target.
  let resolve;context.fetch=()=>new Promise(r=>resolve=r);
- const detail=vm.runInContext("drawerTarget='A';probeDetail('old-run')",context);
- vm.runInContext("closeDrawer();drawerTarget='B'",context);
+ const detail=vm.runInContext("historyTarget='A';probeDetail('old-run')",context);
+ vm.runInContext("clearDetail();historyTarget='B'",context);
  resolve({ok:true,json:async()=>({started_at:100,probes:[]})});await detail;
  assert.equal(element('probe-detail').innerHTML,'','stale detail overwrote another target');
  context.fetch=async()=>({ok:true,json:async()=>({started_at:10,finished_at:20,probes:[]})});
@@ -212,14 +206,18 @@ async function main(){
  // Closing while the strip is loading history must not dispatch the follow-up detail call.
  let calls=0;context.fetch=()=>{calls++;return new Promise(r=>resolve=r)};
  const clicked=listeners.click({target:{closest:()=>({dataset:{action:'open-probe',id:'A',run:'old-run'}})}});
- vm.runInContext('closeDrawer()',context);
+ await vm.runInContext('loadHistory(true)',context);
+ assert.equal(calls,1,'polling must not replace an explicit history request');
+ vm.runInContext("activateView('overview')",context);
+ assert.equal(element('history-view').hidden,true,'returning from a probe must switch the entire workspace');
+ assert.equal(element('overview-view').hidden,false);
  resolve({ok:true,json:async()=>({runs:[],summary:{total:0,complete:0},timeline:{observations:[],changes:[],summary:{}}})});
  await new Promise(r=>setTimeout(r,10));assert.equal(calls,1,'closed click dispatched stale detail request');await clicked;
  vm.runInContext('refreshTimes(160000)',context);assert.equal(elapsed.textContent,'1m 0s');
  // Identical recent samples must not collapse 7/30-day filters to today's axis.
  const sampleTime=Date.now()/1000-600;
  const requested=[];context.fetch=async url=>{requested.push(url);return {ok:true,json:async()=>({timeline:{observations:[{id:'r',started_at:sampleTime,finished_at:sampleTime+10,reliable:true,candidate:'gpt-6-astra',probability:.99}],changes:[]}})}};
- vm.runInContext('drawerTarget=null;drawOverview=(lanes,min,max)=>{axis={min,max,lanes}}',context);
+ vm.runInContext('drawOverview=(lanes,min,max)=>{axis={min,max,lanes}}',context);
  for(const days of [1,7,30]){
   await vm.runInContext(`overviewDays=${days};loadOverview()`,context);
   const axis=vm.runInContext('axis',context);
@@ -253,7 +251,7 @@ async function main(){
  requests[1]({ok:true,json:async()=>({version:12})});await secondRefresh;
  requests[0]({ok:true,json:async()=>({version:11})});await first;
  assert.equal(vm.runInContext('state.version',context),12,'late refresh overwrote the newer saved plan');
- vm.runInContext('clearTimeout(toastTimer)',context);
+
  console.log('UI regressions passed: focused channels, automatic selection, history outage, range invalidation, zoom, stale detail and elapsed timer');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

@@ -20,7 +20,7 @@ REPO = 'stickerwu/signal-ledger'
 CHECKSUMS = 'SHA256SUMS.txt'
 BINARIES = ('signal-ledger', 'ledger-service', 'ledger-node')
 NOTICES = ('Node.txt', 'Python.txt', 'PyInstaller-COPYING.txt', 'certifi-LICENSE',
-           'ModelTrace.txt', 'LM-Detector.txt', 'EasyUI.txt', 'Lucide.txt', 'Frontend.txt')
+           'ModelTrace.txt', 'LM-Detector.txt', 'BeUI.txt', 'Lucide.txt', 'Frontend.txt')
 
 
 def require(condition, message):

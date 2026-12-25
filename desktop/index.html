@@ -4,11 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signal Ledger</title>
 <style>
-  body{margin:0;display:grid;min-height:100vh;place-items:center;color:#202132;background:#f7f8fc;font:15px/1.6 system-ui,sans-serif;text-align:center}
+  body{margin:0;display:grid;min-height:100vh;place-items:center;color:#202132;background:#f5f5f8;font:15px/1.6 system-ui,sans-serif;text-align:center}
+  header{position:fixed;inset:0 0 auto;height:46px;display:flex;justify-content:flex-end}
   main{max-width:440px;padding:24px}img{width:72px}h1{font-size:25px;margin:12px 0 6px}p{color:#565973;margin:4px 0}
   progress{display:block;margin:24px auto;width:180px;height:5px;accent-color:#5046de}#error{display:none}
   body.failed #waiting,body.failed progress{display:none}body.failed #error{display:block}
 </style>
+<header class="window-drag-zone"><div id="window-controls" hidden></div></header>
 <main><img src="icon.svg" alt=""><h1>Signal Ledger</h1>
 <p id="waiting">正在启动本机服务，加载模型指纹库…</p><progress aria-label="正在启动"></progress>
 <p id="error" role="alert">本机服务启动失败。请确认应用没有重复运行，数据目录可写，并且安装包中的运行组件完整。关闭窗口后重试。</p></main>

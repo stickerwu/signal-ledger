@@ -1,13 +1,19 @@
-// Loaded by the Windows host only after verifying the dashboard origin.
-(async () => {
+// Installed by Windows only on the bundled startup page and this dashboard.
+// WebView2 reads the synchronous return value: 0 pending, true ready, false failed.
+((ticket, url) => {
+  if (location.href !== url || window !== window.top || !window.__TAURI_INTERNALS__?.invoke) return false;
+  if (window.__ledgerFrame?.ticket >= ticket) return false;
+  window.__ledgerFrame?.dispose(window.__ledgerFrame.ticket);
   const controls = document.getElementById('window-controls');
   const zones = document.querySelectorAll('.window-drag-zone');
-  if (!controls || !zones.length || controls.childElementCount || window !== window.top) return;
+  if (!controls || !zones.length || controls.childElementCount) return false;
 
-  const invoke = (command, args) => window.__TAURI_INTERNALS__.invoke('plugin:window|' + command, args);
+  const invoke = async (command, args) => window.__TAURI_INTERNALS__.invoke('plugin:window|' + command, args);
   const root = document.documentElement;
-  const style = document.createElement('style');
-  style.textContent = `
+  // A bundled Tauri page hashes its inline styles. Use the same constructed
+  // stylesheet in both WebView2 documents, without adding inline CSP sources.
+  const style = new CSSStyleSheet();
+  style.replaceSync(`
     [data-native-frame="windows"] .window-drag-zone { user-select:none }
     [data-native-frame="windows"] #window-controls {
       display:flex; flex:0 0 138px; width:138px; height:46px; gap:0;
@@ -25,25 +31,35 @@
     #window-controls > button:last-child:active { background:#a82519 }
     #window-controls > button:focus-visible { outline:2px solid currentColor; outline-offset:-4px }
     #window-controls svg { display:block; width:12px; height:12px; pointer-events:none }
-  `;
+  `);
   const dash = 'M1 6.5H11';
   const square = 'M1.5 1.5H10.5V10.5H1.5Z';
   const restore = 'M3.5 3.5V1.5H10.5V8.5H8.5 M1.5 3.5H8.5V10.5H1.5Z';
   const cross = 'M1 1L11 11M11 1L1 11';
-  const fallback = async () => {
-    // Keep the in-page controls until Windows has restored a working caption.
-    try {
-      await invoke('set_decorations', { value: true });
-    } catch {
-      console.warn('无法恢复系统标题栏。可用 Alt+F4 关闭窗口。');
-      return;
-    }
+  let maximized, revision = 0, failed = false;
+  const active = () => window.__ledgerFrame?.ticket === ticket;
+  function dispose(id) {
+    if (id !== ticket || !active()) return;
+    delete window.__ledgerFrame;
     delete root.dataset.nativeFrame;
     zones.forEach(zone => zone.removeAttribute('data-tauri-drag-region'));
     controls.hidden = true;
     controls.replaceChildren();
-    style.remove();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== style);
     window.removeEventListener('resize', syncMaximized);
+  }
+  const fallback = async () => {
+    if (!active() || failed) return;
+    failed = true;
+    // Rust handles injection and startup failures. After successful startup,
+    // keep the controls until Windows has restored a working native caption.
+    if (maximized === undefined) return;
+    try {
+      await invoke('set_decorations', { value: true });
+      dispose(ticket);
+    } catch {
+      console.warn('无法恢复系统标题栏。可用 Alt+F4 关闭窗口。');
+    }
   };
   function icon(button, label, path) {
     button.title = label;
@@ -53,23 +69,34 @@
   function control(command, label, path) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.dataset.windowAction = command;
     icon(button, label, path);
     button.addEventListener('click', () => invoke(command).catch(fallback));
     controls.appendChild(button);
     return button;
   }
 
-  // Check the native channel before touching the page or the system caption.
-  let maximized;
-  try {
-    maximized = await invoke('is_maximized');
-  } catch {
-    console.warn('窗口控制不可用，保留系统标题栏。');
-    return;
+  function visible(button) {
+    const rect = button.getBoundingClientRect();
+    const css = getComputedStyle(button);
+    return button.matches('button[aria-label]:enabled') && !!button.querySelector('svg path') &&
+      button.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false &&
+      rect.width >= 32 && rect.height >= 32 && rect.left >= 0 && rect.top >= 0 &&
+      rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1 &&
+      css.visibility === 'visible' && css.pointerEvents !== 'none' && Number(css.opacity) > 0;
   }
-  document.head.appendChild(style);
+  function status(id) {
+    if (id !== ticket || !active() || failed || location.href !== url) return false;
+    if (maximized === undefined) return 0;
+    return root.dataset.nativeFrame === 'windows' && !controls.hidden &&
+      controls.dataset.tauriDragRegion === 'false' && controls.childElementCount === 3 &&
+      [...controls.children].every(visible) && [...zones].some(zone =>
+        zone.dataset.tauriDragRegion === 'deep' && zone.offsetWidth && zone.offsetHeight);
+  }
+  window.__ledgerFrame = { ticket, status, dispose };
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, style];
   control('minimize', '最小化', dash);
-  const toggle = control('internal_toggle_maximize', maximized ? '还原' : '最大化', maximized ? restore : square);
+  const toggle = control('internal_toggle_maximize', '最大化', square);
   control('close', '关闭窗口', cross);
   controls.hidden = false;
   controls.setAttribute('role', 'group');
@@ -78,15 +105,16 @@
   // Tauri's deep drag regions handle double clicks and skip interactive descendants.
   zones.forEach(zone => zone.setAttribute('data-tauri-drag-region', 'deep'));
   root.dataset.nativeFrame = 'windows';
-  let revision = 0;
   async function syncMaximized() {
     const current = ++revision;
-    const next = await invoke('is_maximized').catch(() => maximized);
-    if (current !== revision || next === maximized) return;
+    const next = await invoke('is_maximized').catch(() => null);
+    if (!active() || current !== revision) return;
+    if (typeof next !== 'boolean') return fallback();
+    if (next === maximized) return;
     maximized = next;
     icon(toggle, next ? '还原' : '最大化', next ? restore : square);
   }
   window.addEventListener('resize', syncMaximized);
-  if (!controls.offsetWidth || !controls.offsetHeight) return fallback();
-  await invoke('set_decorations', { value: false }).catch(fallback);
-})();
+  syncMaximized().catch(fallback);
+  return status(ticket);
+})

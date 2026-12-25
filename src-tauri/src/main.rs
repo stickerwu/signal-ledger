@@ -16,10 +16,9 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use tauri::{
-    webview::{NewWindowResponse, PageLoadEvent},
-    Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder,
-};
+#[cfg(not(windows))]
+use tauri::webview::PageLoadEvent;
+use tauri::{webview::NewWindowResponse, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder};
 
 // Only the process started by this window belongs to us. Closing stdin also
 // releases the Python server if the host exits before the normal shutdown path.
@@ -139,6 +138,16 @@ fn is_dashboard(url: &Url, port: u16) -> bool {
         && url.password().is_none()
 }
 
+fn is_startup(url: &Url) -> bool {
+    #[cfg(windows)]
+    return matches!(
+        url.as_str(),
+        "http://tauri.localhost/" | "http://tauri.localhost/index.html"
+    );
+    #[cfg(not(windows))]
+    return url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost");
+}
+
 fn launch(service: &Service, data: &Path, smoke: bool) -> io::Result<u16> {
     let root = env::current_exe()?
         .parent()
@@ -210,40 +219,54 @@ fn main() {
             let port = Arc::new(AtomicU16::new(0));
             let allowed = port.clone();
             let loaded = port.clone();
-            let window =
-                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("Signal Ledger")
-                    .inner_size(1280.0, 844.0)
-                    .min_inner_size(760.0, 540.0)
-                    .visible(!smoke)
-                    .center()
-                    .on_navigation(move |url| {
-                        let assigned = allowed.load(Ordering::Acquire);
-                        is_dashboard(url, assigned)
-                            || (assigned == 0
-                                && (url.scheme() == "tauri"
-                                    || url.host_str() == Some("tauri.localhost")))
-                    })
-                    .on_new_window(|_, _| NewWindowResponse::Deny)
-                    .on_page_load(move |window, page| {
-                        if !is_dashboard(page.url(), loaded.load(Ordering::Acquire)) {
-                            return;
-                        }
-                        #[cfg(windows)]
-                        if page.event() == PageLoadEvent::Started {
-                            // A reload or failed navigation must not strand a borderless window.
-                            let _ = window.set_decorations(true);
-                        } else if page.url().path() == "/" {
-                            window_frame::mount(window, smoke);
-                        }
-                        #[cfg(not(windows))]
-                        if smoke && page.event() == PageLoadEvent::Finished {
-                            window.app_handle().exit(0);
-                        }
-                    })
-                    .build()?;
+            let builder =
+                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
+            #[cfg(windows)]
+            let (frame, check) = window_frame::Frame::new(smoke);
+            #[cfg(windows)]
+            let loading = frame.clone();
+            #[cfg(windows)]
+            let builder = {
+                app.add_capability(window_frame::startup_capability())?;
+                let builder = builder.decorations(false);
+                if smoke {
+                    builder.data_directory(data.join("webview"))
+                } else {
+                    builder
+                }
+            };
+            let window = builder
+                .title("Signal Ledger")
+                .inner_size(1280.0, 844.0)
+                .min_inner_size(760.0, 540.0)
+                .visible(!smoke)
+                .center()
+                .on_navigation(move |url| {
+                    let assigned = allowed.load(Ordering::Acquire);
+                    is_dashboard(url, assigned) || (assigned == 0 && is_startup(url))
+                })
+                .on_new_window(|_, _| NewWindowResponse::Deny)
+                .on_page_load(move |window, page| {
+                    let assigned = loaded.load(Ordering::Acquire);
+                    #[cfg(windows)]
+                    loading.page_load(window, page.event(), page.url(), assigned);
+                    #[cfg(not(windows))]
+                    if smoke
+                        && is_dashboard(page.url(), assigned)
+                        && page.event() == PageLoadEvent::Finished
+                    {
+                        window.app_handle().exit(0);
+                    }
+                })
+                .build()?;
             let host = app.handle().clone();
             thread::spawn(move || {
+                // Ensure even a very fast sidecar cannot skip the startup UI in smoke tests.
+                #[cfg(windows)]
+                if smoke && !check.startup() {
+                    host.exit(3);
+                    return;
+                }
                 let result = launch(&host.state::<Service>(), &data, smoke).and_then(|p| {
                     port.store(p, Ordering::Release);
                     let url = Url::parse(&format!("http://127.0.0.1:{p}/")).unwrap();
@@ -254,12 +277,24 @@ fn main() {
                     window.navigate(url).map_err(io::Error::other)
                 });
                 if result.is_err() {
+                    #[cfg(windows)]
+                    frame.fail(&window);
                     host.state::<Service>().stop();
                     if smoke {
                         host.exit(1);
                     } else {
                         let _ = window.eval("document.body.classList.add('failed')");
                     }
+                    return;
+                }
+                #[cfg(windows)]
+                if smoke {
+                    // The hidden window must close through its real button. A missing
+                    // listener or rejected close IPC must not report a passing test.
+                    if check.dashboard_reload_and_close(&window) {
+                        thread::sleep(Duration::from_secs(5));
+                    }
+                    host.exit(3);
                 }
             });
             if smoke {

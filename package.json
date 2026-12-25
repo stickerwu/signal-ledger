@@ -1,6 +1,6 @@
 {
   "name": "signal-ledger",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,24 +11,20 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "build": "node ui/build.mjs",
-    "test": "node --test tests/selection.test.mjs tests/timeline.test.mjs tests/brush.test.mjs && node tests/ui_regression.cjs && node tests/modal_regression.cjs && node tests/temporary_regression.cjs && node tests/providers_regression.cjs && node tests/app_update_regression.cjs",
-    "typecheck": "tsc --noEmit"
+    "test": "node --test \"tests/*.test.mjs\" \"tests/*.ui.mjs\" && node tests/ui_regression.cjs && node tests/app_update_regression.cjs",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "framer-motion": "^12.23.0",
-    "lucide-react": "^0.468.0",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.3.0"
+    "beui-vue": "0.3.2",
+    "lucide-vue-next": "0.577.0",
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.1",
-    "esbuild": "^0.25.0",
-    "tailwindcss": "^4.1.0",
-    "@tailwindcss/cli": "^4.1.0",
+    "@vitejs/plugin-vue": "6.1.2",
+    "jsdom": "26.1.0",
     "typescript": "^5.9.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0"
+    "vite": "7.3.8",
+    "vue-tsc": "3.4.4"
   }
 }

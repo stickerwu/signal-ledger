@@ -1,0 +1,109 @@
+.automation-page {
+  --beui-primary: #514bea;
+  --beui-primary-foreground: #fff;
+  --beui-foreground: #232537;
+  --beui-muted-foreground: #626779;
+  --beui-border: #dcdfe8;
+  --beui-background: #fff;
+  --beui-ring: #8d89f2;
+  --border: #e0e2eb;
+  margin: 0;
+  padding: 18px 0;
+  color: var(--beui-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.automation-page .plan-heading { flex-wrap: wrap; gap: 12px; margin: 0 0 16px }
+.automation-page .plan-heading h1 { font-size: 24px; font-weight: 650; letter-spacing: -.4px }
+.automation-page .plan-heading p { margin: 5px 0 0; color: #5a6073; font-size: 13px }
+.automation-page .plan-actions, .automation-page .plan-channel-policy, .automation-page .plan-master {
+  display: flex; align-items: center; gap: 10px;
+}
+.automation-page .plan-actions { flex-wrap: wrap; gap: 8px }
+.automation-page .plan-save-state { margin-right: 4px; font-size: 12px; color: #646a7b }
+.automation-page .plan-save-state.is-dirty, .automation-page .is-accelerated { color: #945006 }
+.automation-page .be-button[data-size=sm] { height: 34px; border-radius: 8px; font-size: 13px; gap: 6px; padding-inline: 13px }
+.automation-page .plan-actions .be-button[data-variant=outline] { background: #fff }
+.automation-page .plan-defaults {
+  display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 14px 16px; margin-bottom: 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: #fff;
+}
+.automation-page .plan-master { flex: 1 1 260px; gap: 12px }
+.automation-page .plan-master b { font-weight: 600; font-size: 14px }
+.automation-page .plan-master small { display: block; margin-top: 2px; color: #646a7b; font-size: 12px }
+.automation-page .plan-policy-note { color: #5f6474; font-size: 12px; line-height: 1.75 }
+.automation-page .plan-policy-note[open] { flex-basis: 100% }
+.automation-page .plan-policy-note summary { display: flex; width: fit-content; align-items: center; gap: 5px; cursor: pointer; list-style: none }
+.automation-page .plan-policy-note summary::-webkit-details-marker { display: none }
+.automation-page .plan-policy-note summary:hover, .automation-page .plan-policy-note[open] summary { color: #433dc7 }
+.automation-page .plan-number { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: #41475a; font-size: 13px }
+.automation-page .plan-number .be-input { width: 72px }
+.automation-page .plan-number .be-input-field { height: 32px; background: #fff; border-radius: 7px }
+.automation-page .plan-number input.be-input-native { border: 0; width: 100%; height: 100%; padding: 0 5px 0 9px; font-size: 13px; background: transparent }
+.automation-page .plan-number .be-input-native:focus-visible { outline: 0 }
+.automation-page .be-input-field[data-state=focused] { border-color: #7771e8; box-shadow: 0 0 0 2px #514bea18 }
+.automation-page .plan-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: #9b3036; padding: 7px 12px; overflow-wrap: anywhere }
+.automation-page .plan-notice { color: #874d0b; background: #fff7e9; border-color: #f5e3c4 }
+.automation-page .plan-error .be-button, .automation-page .plan-selection-bar .be-button { height: 29px; padding: 0 8px; color: inherit; text-decoration: none; font-size: 13px; border-radius: 6px }
+.automation-page .plan-error .be-button { text-decoration: underline; text-underline-offset: 3px }
+.automation-page .plan-controls { align-items: center; margin: 0; gap: 12px }
+.automation-page .plan-query { flex: 1 1 190px; min-width: 0 }
+.automation-page .plan-query .be-input-field { background: #fff; height: 38px; border-radius: 20px }
+.automation-page .plan-query input { font-size: 13px }
+.automation-page .plan-protocol { width: 200px; max-width: 100%; flex: none }
+.automation-page .plan-protocol .be-select-trigger { height: 38px; font-size: 13px }
+.automation-page .plan-only { margin: 0 3px 0 4px; gap: 8px }
+.automation-page .be-checkbox-label { font-size: 13px }
+.automation-page .plan-selection-bar { padding: 9px 0 9px 17px; gap: 6px 12px; color: #575f72; font-size: 13px }
+.automation-page .plan-selection-bar > div:last-child { gap: 0; color: #4440bc }
+.automation-page .plan-selection-bar .be-checkbox-box { padding: 0; border-width: 2px; border-style: solid; text-decoration: none }
+.automation-page .plan-selection-bar .be-checkbox-box[data-state=unchecked] { background: #fff; border-color: #b4b9ca }
+.automation-page .plan-selection-bar .be-checkbox-box[aria-checked]:not([data-state=unchecked]) { background: #514bea; border-color: #514bea; color: #fff }
+.automation-page .plan-channel { margin-bottom: 12px }
+.automation-page .plan-channel > header { min-height: 57px; padding: 11px 16px; flex-wrap: wrap; gap: 8px 10px }
+.automation-page .channel-expander.be-button {
+  flex: 1 1 170px; gap: 6px 10px; flex-wrap: wrap; justify-content: flex-start; min-height: 32px; height: auto;
+  padding: 3px 4px; border-radius: 6px; white-space: normal;
+}
+.automation-page .channel-expander > svg { margin: 0; color: #6d7385; flex-shrink: 0 }
+.automation-page .channel-expander b { font-size: 14px; color: #232537; font-weight: 600 }
+.automation-page .channel-expander small { color: #646a7b; margin: 0; font-size: 12px; font-weight: 400 }
+.automation-page .plan-channel-policy { margin-left: auto; font-size: 12px; color: #60677b }
+.automation-page .plan-channel-policy .be-switch-wrap { gap: 8px; flex-direction: row-reverse }
+.automation-page .plan-channel-policy label { font-size: 13px; color: #4d5469 }
+.automation-page .schedule-editor { margin: 0 16px 12px; gap: 10px 18px; padding: 9px 12px; background: #f6f6fb }
+.automation-page .schedule-modes .be-button { height: 30px; color: #4a5064; padding: 0 12px; border-radius: 6px }
+.automation-page .schedule-modes .be-button[aria-pressed=true] { background: var(--beui-primary); color: #fff }
+.automation-page .plan-model-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 8px }
+.automation-page .plan-model { width: auto; padding: 10px 12px; gap: 10px; align-items: center; border: 1px solid #e5e7ed; border-radius: 8px }
+.automation-page .plan-model:hover { border-color: #c6c4f8; background: #fafaff }
+.automation-page .plan-model.chosen { border-color: #cbc9fa; background: #f6f5ff }
+.automation-page .plan-model.unavailable { background: #fff7ea; border-color: #eedcbd; opacity: 1; cursor: pointer }
+.automation-page .plan-model b { font-size: 13px; font-weight: 560; color: #232537 }
+.automation-page .plan-model small, .automation-page .plan-current { margin-top: 2px; font-size: 12px; line-height: 1.5; color: #60677a }
+.automation-page .plan-current.is-accelerated { color: #945006 }
+.automation-page .plan-bottom-note { margin: 4px 0 0; color: #636a7d; font-size: 12px }
+.automation-page .plan-empty { font-size: 13px; color: #5f6474 }
+@media (max-width: 920px) {
+  .automation-page .plan-master { flex-basis: 100% }
+  .automation-page .plan-defaults { gap: 10px 16px }
+}
+@media (max-width: 680px) {
+  .automation-page .plan-defaults { padding: 12px; gap: 10px 12px }
+  .automation-page .plan-actions { width: 100%; gap: 6px }
+  .automation-page .plan-save-state { margin-right: auto }
+  .automation-page .plan-actions .be-button { padding-inline: 9px; gap: 4px }
+  .automation-page .plan-query { flex-basis: 100% }
+  .automation-page .plan-protocol { flex: 1 1 150px }
+  .automation-page .plan-controls { flex-wrap: wrap; gap: 9px }
+  .automation-page .plan-number .be-input { width: 64px }
+  .automation-page .plan-channel > header { padding-inline: 11px; gap: 7px }
+  .automation-page .plan-selection-bar { padding-left: 12px; gap: 3px }
+  .automation-page .plan-selection-bar > div:last-child { margin-left: auto }
+  .automation-page .channel-expander.be-button { flex-basis: 130px; gap: 3px 6px }
+  .automation-page .plan-channel-policy > span:not(.be-switch-wrap) { display: none }
+  .automation-page .schedule-editor { margin-inline: 10px; padding: 8px; gap: 8px }
+  .automation-page .plan-model-grid { padding: 0 10px 10px }
+  .automation-page .plan-model { padding: 9px }
+}

@@ -11,15 +11,50 @@ from .automation import ScheduleConflict,merge_schedules,save_plan,validate_sche
 ROOT=Path(__file__).resolve().parents[1]
 TEMPORARY_MAX_TARGETS=100
 
+def settings_values(body):
+    values={}
+    if 'parallel_targets' in body:
+        limit=body['parallel_targets']
+        if type(limit) is not int or not 1<=limit<=MAX_PARALLEL_TARGETS:raise ValueError()
+        values['parallel_targets']=limit
+    if 'bank_auto' in body:
+        flags=body['bank_auto']
+        if not isinstance(flags,dict) or set(flags)-BANK_NAMES.keys() or any(type(v) is not bool for v in flags.values()):raise ValueError()
+        values['bank_auto']=flags
+    if 'auto_enabled' in body:
+        if type(body['auto_enabled']) is not bool:raise ValueError()
+        values['auto_enabled']=body['auto_enabled']
+    if 'interval_minutes' in body:
+        if type(body['interval_minutes']) is not int or not 5<=body['interval_minutes']<=1440:raise ValueError()
+        values['interval_minutes']=body['interval_minutes']
+    return values
+
 def plan_unchanged(engine,body):
+    # Callers keep the scheduler lock from these comparisons through the write.
+    settings=engine.store.settings()
+    if 'expected_settings' in body:
+        expected=body['expected_settings']
+        if not isinstance(expected,dict) or settings_values(expected)!=expected:raise ValueError()
+        for key,value in expected.items():
+            if key=='bank_auto':
+                if any(settings[key].get(bank,True)!=flag for bank,flag in value.items()):return False
+            elif settings[key]!=value:return False
     if 'expected_schedules' in body:
         validate_schedules(body['expected_schedules'])
-        if body['expected_schedules']!=engine.store.settings()['provider_schedules']:return False
+        if body['expected_schedules']!=settings['provider_schedules']:return False
     if 'expected_plan' not in body:return True
     ids=body['expected_plan']
     if not isinstance(ids,list) or any(not isinstance(i,str) for i in ids) or len(set(ids))!=len(ids):raise ValueError()
-    settings={**engine.store.settings(),'auto_enabled':True}
+    settings={**settings,'auto_enabled':True}
     return set(ids)=={t['id'] for t in engine.store.targets() if engine.schedule(t,settings)[1]}
+
+def target_unchanged(target,expected):
+    if not isinstance(expected,dict) or set(expected)-{'enabled','effort','expected_model','fingerprint_source'}:raise ValueError()
+    if 'enabled' in expected and type(expected['enabled']) is not bool:raise ValueError()
+    if 'effort' in expected and expected['effort'] not in EFFORTS:raise ValueError()
+    if 'expected_model' in expected and not isinstance(expected['expected_model'],str):raise ValueError()
+    if 'fingerprint_source' in expected and expected['fingerprint_source'] not in BANK_NAMES:raise ValueError()
+    return all(target[key]==value for key,value in expected.items())
 
 class MonitorServer(ThreadingHTTPServer):
     daemon_threads=True
@@ -68,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/providers':
                 if not isinstance(engine.adapter,ProviderRouter):return self._send(409,{'error':'当前运行模式不支持自定义供应商'})
                 return self._send(200,engine.adapter.list_providers())
+            if path=='/api/temporary/history':
+                return self._send(200,store.temporary_history(query.get('limit',[100])[0],query.get('offset',[0])[0]))
             if path=='/api/history':
                 target=query.get('target',[''])[0];store.get_target(target)
                 days=query.get('days',[None])[0]
@@ -163,27 +200,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202,{'started':started,'skipped':skipped})
             if path=='/api/automation':
                 with engine.lock:
-                    if not plan_unchanged(engine,body):return self._send(409,{'error':'其他页面已修改计划，请撤销草稿后重新核对'})
+                    if not plan_unchanged(engine,body):return self._send(409,{'error':'其他页面已修改检测设置或计划，请撤销草稿后重新核对'})
                     result=save_plan(engine,body);engine._dispatch()
                 return self._send(200,result)
             if path=='/api/settings':
-                values={}
-                if 'parallel_targets' in body:
-                    limit=body['parallel_targets']
-                    if type(limit) is not int or not 1<=limit<=MAX_PARALLEL_TARGETS:raise ValueError()
-                    values['parallel_targets']=limit
-                if 'bank_auto' in body:
-                    flags=body['bank_auto']
-                    if not isinstance(flags,dict) or set(flags)-BANK_NAMES.keys() or any(type(v) is not bool for v in flags.values()):raise ValueError()
-                    values['bank_auto']=flags
-                if 'auto_enabled' in body:
-                    if type(body['auto_enabled']) is not bool:raise ValueError()
-                    values['auto_enabled']=body['auto_enabled']
-                if 'interval_minutes' in body:
-                    if type(body['interval_minutes']) is not int or not 5<=body['interval_minutes']<=1440:raise ValueError()
-                    values['interval_minutes']=body['interval_minutes']
+                values=settings_values(body)
                 with engine.lock:
-                    if not plan_unchanged(engine,body):return self._send(409,{'error':'检测计划已变更，请刷新后重新核对'})
+                    if not plan_unchanged(engine,body):return self._send(409,{'error':'检测设置或计划已变更，请刷新后重新核对'})
                     previous=store.settings()
                     if 'provider_schedules' in body:
                         known={t['provider_id'] for t in store.targets()}
@@ -198,14 +221,18 @@ class Handler(BaseHTTPRequestHandler):
                 providers=engine.adapter.catalog()['providers'];provider=next((p for p in providers if p['id']==body.get('provider_id')),None)
                 model=body.get('model')
                 if not provider or model not in [m['model'] for m in provider['models']]:raise ValueError()
-                existing={t['id'] for t in store.targets()};key=store.target_id(provider['id'],model)
-                if key in existing:return self._send(409,{'error':'此线路和模型已经在监控列表中'})
-                metadata=next(m for m in provider['models'] if m['model']==model)
-                return self._send(201,store.upsert_target({'provider_id':provider['id'],'provider_name':provider['name'],
-                    'model':model,'enabled':True,'auto_enabled':False,**initial_options(metadata,engine.scorers)}))
+                with engine.lock:
+                    existing={t['id'] for t in store.targets()};key=store.target_id(provider['id'],model)
+                    if key in existing:return self._send(409,{'error':'此线路和模型已经在监控列表中'})
+                    metadata=next(m for m in provider['models'] if m['model']==model)
+                    result=store.upsert_target({'provider_id':provider['id'],'provider_name':provider['name'],
+                        'model':model,'enabled':True,'auto_enabled':False,**initial_options(metadata,engine.scorers)})
+                return self._send(201,result)
             if path.startswith('/api/targets/'):
                 with engine.lock:
                     key=urllib.parse.unquote(path[len('/api/targets/'):]);target=store.get_target(key)
+                    if 'expected_target' in body and not target_unchanged(target,body['expected_target']):
+                        return self._send(409,{'error':'其他页面已修改线路设置，请刷新后重新核对'})
                     if 'enabled' in body:
                         if type(body['enabled']) is not bool:raise ValueError()
                         if body['enabled'] and not target['enabled'] and not any(p['id']==target['provider_id'] and p['active'] and any(m['model']==target['model'] for m in p['models']) for p in engine.adapter.catalog()['providers']):
