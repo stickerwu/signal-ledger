@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">Signal Ledger · 模型指纹观测</title>
+  <desc id="desc">在本机对比不同渠道的模型指纹，沿时间线追踪变化。右侧是三条观测线路的信号示意图。</desc>
+  <defs>
+    <linearGradient id="indigo" x1="90" y1="30" x2="420" y2="490" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8078ff"/><stop offset=".43" stop-color="#5653ee"/><stop offset="1" stop-color="#3424b5"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".4"/><stop offset=".48" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#130a71" stop-opacity=".26"/>
+    </linearGradient>
+    <linearGradient id="surface" x2=".95" y2=".1"><stop stop-color="#11142c"/><stop offset="1" stop-color="#222047"/></linearGradient>
+    <pattern id="ticks" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.3" fill="#aaaaff" opacity=".22"/></pattern>
+    <linearGradient id="dots"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white"/></linearGradient>
+    <mask id="fade"><rect width="585" height="300" x="615" fill="url(#dots)"/></mask>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#surface)"/>
+  <rect width="1200" height="300" rx="24" fill="url(#ticks)" mask="url(#fade)"/>
+  <g transform="translate(50 60) scale(.20)">
+    <rect x="17" y="17" width="478" height="478" rx="115" fill="url(#indigo)"/>
+    <rect x="20" y="20" width="472" height="472" rx="112" fill="none" stroke="url(#edge)" stroke-width="6"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="48">
+      <path d="M300 128H189C105 128 105 256 189 256H203L235 208L277 304L309 256H323C407 256 407 384 323 384H126" stroke="#211482" stroke-opacity=".22" transform="translate(0 9)"/>
+      <path d="M300 128H189C105 128 105 256 189 256H203L235 208L277 304L309 256H323C407 256 407 384 323 384H126" stroke="white"/>
+    </g>
+    <circle cx="384" cy="128" r="31" fill="#81ffda"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'Microsoft YaHei',sans-serif">
+    <text x="174" y="135" fill="#fff" font-size="78" font-weight="700" letter-spacing="-3">Signal Ledger</text>
+    <text x="57" y="222" fill="#d3d6ff" font-size="32" font-weight="500" letter-spacing="1">对比模型指纹，追踪每一次变化</text>
+  </g>
+  <g id="channels" transform="translate(716 72)" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M-7 0H443M-7 78H443M-7 156H443" stroke="#908bea" stroke-opacity=".18" stroke-width="1.5"/>
+    <g transform="translate(0 0)">
+      <path d="M0 -4v8" stroke="#9488ff" opacity="0.16"/>
+      <path d="M14 -6v12" stroke="#9488ff" opacity="0.25"/>
+      <path d="M28 -8v16" stroke="#9488ff" opacity="0.34"/>
+      <path d="M42 -8v16" stroke="#9488ff" opacity="0.44"/>
+      <path d="M56 -6v12" stroke="#9488ff" opacity="0.54"/>
+      <path d="M70 -4v8" stroke="#9488ff" opacity="0.64"/>
+      <path d="M84 -8v16" stroke="#9488ff" opacity="0.74"/>
+      <path d="M98 -10v20" stroke="#9488ff" opacity="0.85"/>
+      <path d="M112 -15v30" stroke="#9488ff" opacity="0.96"/>
+      <path d="M126 -21v42" stroke="#9488ff" opacity="0.98"/>
+      <path d="M140 -16v32" stroke="#9488ff" opacity="1.00"/>
+      <path d="M154 -11v22" stroke="#9488ff" opacity="0.98"/>
+      <path d="M168 -6v12" stroke="#9488ff" opacity="0.96"/>
+      <path d="M182 -4v8" stroke="#9488ff" opacity="0.95"/>
+      <path d="M196 -7v14" stroke="#9488ff" opacity="0.93"/>
+      <path d="M210 -10v20" stroke="#9488ff" opacity="0.91"/>
+      <path d="M224 -9v18" stroke="#9488ff" opacity="0.89"/>
+      <path d="M238 -6v12" stroke="#9488ff" opacity="0.87"/>
+      <path d="M252 -7v14" stroke="#9488ff" opacity="0.86"/>
+      <path d="M266 -11v22" stroke="#9488ff" opacity="0.84"/>
+      <path d="M280 -8v16" stroke="#9488ff" opacity="0.82"/>
+      <path d="M294 -7v14" stroke="#9488ff" opacity="0.80"/>
+      <path d="M308 -6v12" stroke="#9488ff" opacity="0.78"/>
+      <path d="M322 -7v14" stroke="#9488ff" opacity="0.77"/>
+      <path d="M336 -10v20" stroke="#9488ff" opacity="0.66"/>
+      <path d="M350 -7v14" stroke="#9488ff" opacity="0.57"/>
+      <path d="M364 -4v8" stroke="#9488ff" opacity="0.47"/>
+      <path d="M378 -4v8" stroke="#9488ff" opacity="0.39"/>
+      <path d="M392 -5v10" stroke="#9488ff" opacity="0.30"/>
+      <path d="M406 -5v10" stroke="#9488ff" opacity="0.22"/>
+      <path d="M420 -4v8" stroke="#9488ff" opacity="0.14"/>
+      <path d="M434 -3v6" stroke="#9488ff" opacity="0.07"/>
+    </g>
+    <g transform="translate(0 78)">
+      <path d="M0 -6v12" stroke="#70f3cb" opacity="0.15"/>
+      <path d="M14 -7v14" stroke="#70f3cb" opacity="0.22"/>
+      <path d="M28 -9v18" stroke="#70f3cb" opacity="0.31"/>
+      <path d="M42 -10v20" stroke="#70f3cb" opacity="0.39"/>
+      <path d="M56 -7v14" stroke="#70f3cb" opacity="0.48"/>
+      <path d="M70 -6v12" stroke="#70f3cb" opacity="0.57"/>
+      <path d="M84 -7v14" stroke="#70f3cb" opacity="0.67"/>
+      <path d="M98 -9v18" stroke="#70f3cb" opacity="0.77"/>
+      <path d="M112 -7v14" stroke="#70f3cb" opacity="0.87"/>
+      <path d="M126 -12v24" stroke="#70f3cb" opacity="0.89"/>
+      <path d="M140 -9v18" stroke="#70f3cb" opacity="0.91"/>
+      <path d="M154 -7v14" stroke="#70f3cb" opacity="0.93"/>
+      <path d="M168 -9v18" stroke="#70f3cb" opacity="0.95"/>
+      <path d="M182 -15v30" stroke="#70f3cb" opacity="0.96"/>
+      <path d="M196 -23v46" stroke="#70f3cb" opacity="0.98"/>
+      <path d="M210 -33v66" stroke="#70f3cb" opacity="1.00"/>
+      <path d="M224 -26v52" stroke="#70f3cb" opacity="0.98"/>
+      <path d="M238 -18v36" stroke="#70f3cb" opacity="0.96"/>
+      <path d="M252 -10v20" stroke="#70f3cb" opacity="0.95"/>
+      <path d="M266 -8v16" stroke="#70f3cb" opacity="0.93"/>
+      <path d="M280 -7v14" stroke="#70f3cb" opacity="0.91"/>
+      <path d="M294 -10v20" stroke="#70f3cb" opacity="0.89"/>
+      <path d="M308 -13v26" stroke="#70f3cb" opacity="0.87"/>
+      <path d="M322 -8v16" stroke="#70f3cb" opacity="0.86"/>
+      <path d="M336 -9v18" stroke="#70f3cb" opacity="0.74"/>
+      <path d="M350 -11v22" stroke="#70f3cb" opacity="0.64"/>
+      <path d="M364 -7v14" stroke="#70f3cb" opacity="0.53"/>
+      <path d="M378 -7v14" stroke="#70f3cb" opacity="0.44"/>
+      <path d="M392 -4v8" stroke="#70f3cb" opacity="0.34"/>
+      <path d="M406 -5v10" stroke="#70f3cb" opacity="0.25"/>
+      <path d="M420 -3v6" stroke="#70f3cb" opacity="0.16"/>
+      <path d="M434 -3v6" stroke="#70f3cb" opacity="0.09"/>
+    </g>
+    <g transform="translate(0 156)">
+      <path d="M0 -3v6" stroke="#7676fb" opacity="0.14"/>
+      <path d="M14 -5v10" stroke="#7676fb" opacity="0.21"/>
+      <path d="M28 -7v14" stroke="#7676fb" opacity="0.28"/>
+      <path d="M42 -9v18" stroke="#7676fb" opacity="0.36"/>
+      <path d="M56 -11v22" stroke="#7676fb" opacity="0.45"/>
+      <path d="M70 -6v12" stroke="#7676fb" opacity="0.54"/>
+      <path d="M84 -8v16" stroke="#7676fb" opacity="0.63"/>
+      <path d="M98 -15v30" stroke="#7676fb" opacity="0.72"/>
+      <path d="M112 -17v34" stroke="#7676fb" opacity="0.82"/>
+      <path d="M126 -13.5v27" stroke="#7676fb" opacity="0.84"/>
+      <path d="M140 -11v22" stroke="#7676fb" opacity="0.86"/>
+      <path d="M154 -8v16" stroke="#7676fb" opacity="0.87"/>
+      <path d="M168 -8v16" stroke="#7676fb" opacity="0.89"/>
+      <path d="M182 -5v10" stroke="#7676fb" opacity="0.91"/>
+      <path d="M196 -9v18" stroke="#7676fb" opacity="0.93"/>
+      <path d="M210 -11v22" stroke="#7676fb" opacity="0.95"/>
+      <path d="M224 -16v32" stroke="#7676fb" opacity="0.96"/>
+      <path d="M238 -20v40" stroke="#7676fb" opacity="0.98"/>
+      <path d="M252 -17v34" stroke="#7676fb" opacity="1.00"/>
+      <path d="M266 -12v24" stroke="#7676fb" opacity="0.98"/>
+      <path d="M280 -10v20" stroke="#7676fb" opacity="0.96"/>
+      <path d="M294 -8v16" stroke="#7676fb" opacity="0.95"/>
+      <path d="M308 -7v14" stroke="#7676fb" opacity="0.93"/>
+      <path d="M322 -9v18" stroke="#7676fb" opacity="0.91"/>
+      <path d="M336 -10v20" stroke="#7676fb" opacity="0.79"/>
+      <path d="M350 -12v24" stroke="#7676fb" opacity="0.68"/>
+      <path d="M364 -11v22" stroke="#7676fb" opacity="0.57"/>
+      <path d="M378 -5v10" stroke="#7676fb" opacity="0.47"/>
+      <path d="M392 -4v8" stroke="#7676fb" opacity="0.36"/>
+      <path d="M406 -5v10" stroke="#7676fb" opacity="0.27"/>
+      <path d="M420 -3v6" stroke="#7676fb" opacity="0.17"/>
+      <path d="M434 -3v6" stroke="#7676fb" opacity="0.09"/>
+    </g>
+    <path d="M210 -43V199" stroke="#b4fce1" opacity=".62" stroke-width="1.5" stroke-dasharray="4 5"/>
+    <circle cx="210" cy="78" r="10" fill="#222047" stroke="#bfffe8" stroke-width="5"/>
+  </g>
+</svg>

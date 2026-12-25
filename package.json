@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "tauri": "tauri",
+    "desktop:icons": "node scripts/brand-icons.mjs",
+    "predesktop:prepare": "npm run desktop:icons",
     "desktop:prepare": "node scripts/build-desktop.mjs",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",

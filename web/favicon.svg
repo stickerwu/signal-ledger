@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#3567f1"/><path d="M10 34V14h6l8 12 8-12h6v20h-6V23l-8 12-8-12v11z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Signal Ledger</title>
+  <defs><linearGradient id="tile" x2=".66" y2="1"><stop stop-color="#7770ff"/><stop offset="1" stop-color="#392dc3"/></linearGradient></defs>
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <path d="M37 15H23C12 15 12 32 23 32H25L29 26L35 38L39 32H41C52 32 52 49 41 49H15" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"/>
+  <circle cx="49" cy="15" r="4.5" fill="#81ffda"/>
+</svg>

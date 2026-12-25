@@ -1,75 +1,66 @@
-# Signal Ledger
+<p align="center">
+  <img src="assets/readme/overview.svg" width="100%" alt="Signal Ledger · 在本机对比模型指纹，追踪不同渠道的候选变化">
+</p>
 
-用同一套模型指纹方法对比多个渠道，跟踪每轮最接近的候选、匹配概率和稳定性。Tauri 2 桌面端随包提供本机服务、Node.js 和两套评分器，检测计划与历史保存在当前电脑上。
+<p align="center">
+  <a href="https://github.com/stickerwu/signal-ledger/actions/workflows/desktop.yml"><b>下载桌面版</b></a> · <a href="docs/build.md">源码构建</a> · <a href="https://github.com/stickerwu/signal-ledger">GitHub</a> · <a href="https://gitee.com/stickerwu/signal-ledger">Gitee</a>
+</p>
 
-[GitHub](https://github.com/stickerwu/signal-ledger) · [Gitee](https://gitee.com/stickerwu/signal-ledger) · [各平台构建](https://github.com/stickerwu/signal-ledger/actions/workflows/desktop.yml)
+**Signal Ledger** 是一款本地模型指纹观测工具。把同一个模型放到不同渠道一起测，沿时间线查看每轮最匹配的候选、概率和原始回答。可以临时对比一次，也可以只在线路异常时提高检测频率。
 
-## 第一次使用
+![看板演示：同一个模型在三个模拟渠道上分别显示与预期一致、疑似不一致和结果不确定](assets/readme/dashboard.jpg)
 
-1. 打开应用，它会从本机 Magpie 的 `http://127.0.0.1:3425/v1/models` 读取可用渠道。首次启动没有选中的模型，自动检测关闭。自定义 Magpie 端口可在启动前设置 `MAGPIE_PORT`。
-2. 使用其他服务时，打开「供应商 → 添加供应商」，填写名称、基础地址、协议、模型 ID 和需要的 API 密钥。一个模型 ID 占一行。基础地址可写 `https://api.example.com/v1`，路径缺少 `/v1` 时会自动补上。支持 OpenAI Responses、Chat Completions 和 Anthropic Messages 的流式文本输出。远程服务使用 HTTPS，本机回环也支持 HTTP。没有安装 Magpie 时仍可使用自定义供应商。
-3. 在「临时检测」中勾选模型，核对预计请求数后开始。临时任务只运行一次，历史可以复查。若要长期观测，请在「自动检测」中选择线路、保存计划并开启自动检测。每个模型每轮最多发送 3 条探针，使用相应账号的额度。
-4. 「模型观测」按渠道列出最新判定、实际间隔和下次时间。时间线支持缩放、移动、筛选和逐次展开。点击某轮可以查看前三名、未采纳原因及原始探针。历史可导出为 JSON。
+*界面使用模拟数据。点击时间线的「展开逐次匹配」，可查看每轮的前三名候选和判定依据。*
 
-**匹配概率只用于比较指纹库中的候选。** 指纹结果受采样、推理设置和库覆盖范围影响，无法单独证明模型身份或能力变化。已收录模型须满足三份有效回答、评分器采纳和至少 90% 匹配概率，才会标为一致或疑似不一致。未收录或不确定的结果单独展示。
+## 开始第一次检测
 
-## 定时策略
+1. **接入模型。** 默认从本机 Magpie 的 `127.0.0.1:3425/v1/models` 读取线路。没有 Magpie 也可以在「供应商 → 添加供应商」填写接口地址、协议、密钥和模型 ID，每行一个模型。保存供应商不会发起检测。
+2. **选择线路。** 在「临时检测」中搜索模型，勾选要比较的渠道。每条线路每轮最多发送 3 个请求，开始前会显示总数。使用对应账号的额度，临时结果写入本机历史，不加入定时计划。
+3. **查看依据。** 在「模型观测」中选时间范围、缩放时间线，或从「当前识别结果 → 变化历史」打开单次详情。历史可导出为 JSON。
 
-固定间隔为 5–1440 分钟，可以按渠道覆盖默认值。动态策略支持常规间隔、异常间隔、连续恢复次数。例如设置 30 / 5 / 3 后，某条线路首次出现可靠的疑似不一致，下一轮间隔缩短至 5 分钟。连续三次一致后回到 30 分钟。不确定、失败或有效样本不足会打断连续计数，单独出现时不会启动加测。不同模型独立计数，手动与临时检测不参与恢复判定。每轮结束后开始计时。
+支持 OpenAI Responses、Chat Completions 和 Anthropic Messages 的流式文本接口。基础地址示例：`https://api.example.com/v1`，缺少 `/v1` 时自动补齐。远程接口须使用 HTTPS，本机回环地址也可使用 HTTP。自定义 Magpie 端口可在启动前设置 `MAGPIE_PORT`。
 
-关闭桌面应用会结束它启动的本机服务，重新打开时恢复已保存的计划。后台运行的独立网页版有自己的数据目录。避免同时在两个实例中为同一模型启用自动计划。
+> **如何读匹配概率？** 它只说明回答与库内候选的匹配程度，不能单独证明模型身份或能力变化。对已收录模型，只有三份回答均有效、评分器采纳且匹配概率达到 90%，才会标为「与预期一致」或「疑似不一致」。
 
-## 安装与构建
+## 按渠道安排检测
 
-从 GitHub Actions 的一次成功构建下载对应架构的制品。GitHub 下载构建制品需要登录。自动构建使用原生平台工具链，Windows 安装包未作发行者签名，macOS 包仅作本机签名，未进行 Apple 公证。
+首次启动时自动检测关闭。进入「自动检测」选择渠道和模型，保存并开启计划。间隔从上一轮结束时算起，各条线路独立计数。
 
-| 平台 | 构建目标与运行要求 |
-| --- | --- |
-| Windows 10/11 x64 | NSIS 当前用户安装包，使用 WebView2 |
-| macOS 13.5+ | Apple Silicon、Intel 分别构建，解压后打开 Signal Ledger.app |
-| Linux | Ubuntu 24.04 x64 或 ARM64 的 deb 和 tar.gz，需要 WebKitGTK 4.1 和 GTK 3 |
-| WSL2 | 选对应 Linux 架构的包。图形窗口需要 WSLg 或可用的图形会话。无桌面环境可用下面的网页模式 |
+| 策略 | 示例 | 适用场景 |
+| --- | --- | --- |
+| 固定间隔 | 每 60 分钟一次，可设 5–1440 分钟 | 控制常规用量 |
+| 动态间隔 | 常规 30 分钟 → 疑似不一致后 5 分钟 → 连续 3 次一致后回到 30 分钟 | 异常期间密集复查 |
 
-WSL2 中的 `127.0.0.1` 指向当前 Linux 环境。若 Magpie 在 Windows 上运行，需要现有的镜像网络能访问该回环端口，也可以在相同 Linux 环境提供兼容接口。在 WSL 中用 `uname -m` 查看架构。Ubuntu 下用 `sudo apt install ./文件名.deb` 安装，再运行 `signal-ledger`。归档包解压后运行 `./usr/bin/signal-ledger`，保留同目录的两个可执行文件。
+不确定、失败或样本不足会打断连续恢复计数，单独出现时不会触发加测。手动和临时检测不参与恢复判定。关闭桌面应用会停止该实例的检测，重新打开时恢复已保存的计划。独立网页版有自己的数据目录，避免在两个实例重复开启同一计划。
 
-### 从源码运行
+## 安装桌面版
 
-准备 Python 3.11+、官方独立版 Node.js 22 或 24、Rust stable 与 [Tauri 系统依赖](https://v2.tauri.app/start/prerequisites/)。Windows 需要 MSVC Build Tools，macOS 需要 Xcode 命令行工具，Linux 构建依赖可查看 [工作流](.github/workflows/desktop.yml)。使用原生架构的 Python、Node 和 Rust。
+登录 GitHub，打开 [Desktop builds](https://github.com/stickerwu/signal-ledger/actions/workflows/desktop.yml)，在成功构建的 **Artifacts** 中找到以 `Signal-Ledger-` 开头、后缀与系统架构对应的文件。制品保留 30 天。Tauri 2 桌面版已包含本机服务、Node.js 和两套评分器，无需单独配置开发环境。
 
-```sh
-npm ci
-python -m venv .venv
-# Windows 使用 .venv/Scripts/python.exe 代替 .venv/bin/python
-.venv/bin/python -m pip install -r requirements-desktop.txt
-npm run desktop:dev
-```
+| 系统 | 名称后缀 | 安装方式 |
+| --- | --- | --- |
+| Windows 10 / 11 | `windows-x64` | 解压并运行 EXE，需要 WebView2 |
+| macOS 13.5+ | `macos-arm64` 或 `macos-x64` | Apple Silicon 选 ARM64，Intel 选 x64。解压后将 App 放入「应用程序」 |
+| Ubuntu 24.04 | `linux-wslg-x64` 或 `linux-wslg-arm64` | 安装 DEB 或解压 tar.gz，需 WebKitGTK 4.1 和 GTK 3 |
+| WSL2 | 同架构 Linux 版 | 需 WSLg 或图形会话。无桌面环境可用[网页模式](docs/build.md) |
 
-在没有 `python` 命令的平台可使用 `python3`。打包命令会先构建前端、收集授权文本、冻结本机服务并对两套评分器做离线检查。产物位于 `src-tauri/target/release/bundle/`。
+Windows 安装包未作发行者签名，macOS 应用采用临时签名，未经 Apple 公证。
 
-```sh
-# 只运行当前平台对应的命令
-npm run desktop:build -- --bundles nsis -- --locked
-npm run desktop:build -- --bundles app -- --locked
-npm run desktop:build -- --bundles deb -- --locked
-```
+<details>
+<summary>Linux 安装与 WSL2 网络说明</summary>
 
-只使用网页版时，执行 `npm ci`、`npm run build` 和 `python run.py`，打开终端显示的本机地址。网页模式需要保留运行中的 Python 和 Node，按 Ctrl+C 停止。Windows 也可用 Start.cmd 和 Stop.cmd 管理网页版。
+用 `uname -m` 检查架构。Ubuntu 下用 `sudo apt install ./文件名.deb` 安装，再运行 `signal-ledger`。归档包解压后运行 `./usr/bin/signal-ledger`，保留同目录的两个辅助程序。
 
-### 验证
+WSL2 中的 `127.0.0.1` 通常指向当前 Linux 环境。如果 Magpie 在 Windows 上运行，需要 WSL 的镜像网络能访问该回环端口。也可以在 Linux 环境中运行 Magpie，或直接添加 HTTPS 供应商。
 
-```sh
-npm run typecheck
-npm run build
-npm test
-python -m unittest discover -s tests -q
-npm run desktop:prepare
-cargo test --locked --release --manifest-path src-tauri/Cargo.toml
-```
+</details>
 
-## 数据、密钥和外部连接
+## 数据与指纹库
 
-桌面应用只在回环地址的临时端口启动 HTTP 服务。目录标识为 `io.github.stickerwu.signalledger`，位于 Windows 的 %APPDATA%、macOS 的 ~/Library/Application Support 或 Linux 的 $XDG_DATA_HOME（通常为 ~/.local/share）。网页版默认用项目内的 data/。供应商设置保存在 providers.local.json，Windows 使用用户级 DPAPI 保护密钥，macOS 与 Linux 使用仅当前用户可读写的 0600 文件，密钥在该文件内以明文保存。请勿分享数据目录。历史导出包含探针内容与响应，供应商密钥不会加入导出。
+- **本机存储。** 桌面端使用系统应用数据目录下的 `io.github.stickerwu.signalledger`，网页版使用项目的 `data/`。Windows 位于 `%APPDATA%`，macOS 位于 `~/Library/Application Support`，Linux 位于 `$XDG_DATA_HOME`（通常为 `~/.local/share`）。
+- **密钥。** `providers.local.json` 在 Windows 上使用用户级 DPAPI 保护密钥，macOS 和 Linux 使用权限为 `0600` 的本机明文文件。不要分享数据目录。历史导出包含探针和回答，不包含供应商密钥。
+- **更新。** 模型请求发往所选线路。默认每 24 小时从 GitHub 检查 [ModelTrace](https://github.com/xqy2006/ModelTrace) 和 [LM Detector](https://github.com/Ikaleio/lm-detector) 的指纹数据。仅启用通过兼容性检查和本机自检的数据。可在「系统设置 → 指纹库」关闭自动更新、手动检查或回退。
 
-模型探针发往所选线路。默认每 24 小时通过 GitHub 检查 [ModelTrace](https://github.com/xqy2006/ModelTrace) 和 [LM Detector](https://github.com/Ikaleio/lm-detector) 的指纹库更新。只采用兼容性校验和本机自检通过的数据，评分算法变化时保留上一个兼容版本。可在「系统设置 → 指纹库」关闭自动更新、手动检查或回退。
+[构建与图标生成](docs/build.md) · [ModelTrace 授权](vendor/MODELTRACE-LICENSE.txt) · [LM Detector 授权](vendor/lm-detector/LICENSE) · [EasyUI 授权](ui/easyui/LICENSE) · [前端依赖说明](ui/THIRD-PARTY-NOTICES.txt) · [Lucide 图标授权](web/icons/LICENSE)
 
-[ModelTrace 授权](vendor/MODELTRACE-LICENSE.txt) · [LM Detector 授权](vendor/lm-detector/LICENSE) · [EasyUI 授权](ui/easyui/LICENSE) · [前端依赖说明](ui/THIRD-PARTY-NOTICES.txt) · [图标授权](web/icons/LICENSE)。安装包的 notices 目录另含随包运行时授权。
+安装包的 `notices` 目录另含随包运行时授权。

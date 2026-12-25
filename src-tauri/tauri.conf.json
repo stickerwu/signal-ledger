@@ -20,8 +20,19 @@
     "resources": ["notices/*"],
     "shortDescription": "Local model fingerprint comparison and monitoring",
     "externalBin": ["binaries/ledger-service", "binaries/ledger-node"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "icon": [
+      "icons/icon.png", "icons/256x256.png", "icons/128x128.png", "icons/128x128@2x.png",
+      "icons/64x64.png", "icons/32x32.png", "icons/icon.icns", "icons/icon.ico"
+    ],
     "macOS": { "minimumSystemVersion": "13.5" },
-    "windows": { "nsis": { "installMode": "currentUser", "languages": ["SimpChinese", "English"], "displayLanguageSelector": true } }
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": true
+      }
+    }
   }
 }

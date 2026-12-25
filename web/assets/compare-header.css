@@ -18,8 +18,8 @@
 .ledger-main #overview-view,.ledger-main #automation-view{max-width:none}
 .compare-topbar{min-height:62px;display:flex;align-items:center;gap:clamp(20px,4.8vw,72px);padding-left:44px}
 .compare-topbar .app-brand{padding:0;gap:15px;white-space:nowrap;color:#10111a}
-.compare-topbar .app-brand>span{width:38px;height:38px;background:#171821}
-.compare-topbar .app-brand img{width:25px}
+.compare-topbar .app-brand>span{width:38px;height:38px;background:transparent;box-shadow:none}
+.compare-topbar .app-brand img{width:100%;height:100%;filter:none}
 .compare-topbar .app-brand b{font-size:24px;font-weight:720;letter-spacing:-.8px}
 .compare-topbar .sidebar-nav{align-self:stretch;flex-direction:row;gap:clamp(8px,2.25vw,34px);margin:0}
 .compare-topbar .sidebar-nav:last-of-type button:last-child{display:inline-flex}
@@ -105,7 +105,7 @@
 @media(max-width:620px){
  .compare-topbar,.ledger-main{padding-left:14px;padding-right:14px}
  .compare-topbar .app-brand{gap:7px}.compare-topbar .app-brand b{font-size:17px}
- .compare-topbar .app-brand>span{width:30px;height:30px;border-radius:8px}.compare-topbar .app-brand img{width:19px}
+ .compare-topbar .app-brand>span{width:30px;height:30px}
  .compare-status{gap:4px}.compare-status .connection{font-size:12px;gap:5px}
  .compare-topbar .sidebar-nav{gap:0;height:44px}
  .compare-topbar .sidebar-nav button{padding:0 4px;font-size:clamp(12px,3.7vw,15px)}
