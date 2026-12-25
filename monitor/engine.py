@@ -2,6 +2,7 @@ import collections,concurrent.futures,math,threading,time
 from contextlib import nullcontext
 from vendor.challenges import generate_challenges,parse_numbers
 from .domain import BANK_NAMES,MAX_PARALLEL_TARGETS,SIGNAL_LABELS
+from .store import performance_values
 
 class Engine:
     @staticmethod
@@ -16,6 +17,7 @@ class Engine:
         self.updaters={}
         self.pool=concurrent.futures.ThreadPoolExecutor(max_workers=MAX_PARALLEL_TARGETS,thread_name_prefix='probe')
         self.stop_event=threading.Event();self.lock=threading.RLock();self.futures={};self.pending=collections.deque();self.thread=None
+        self._streams={};self._stream_lock=threading.Lock()
         self._update_until=0
     def prepare_update(self):
         # Reserve an idle scheduler until the desktop host closes stdin. A lost
@@ -74,6 +76,21 @@ class Engine:
             if future.cancelled():self.store.finish_run(key,'interrupted',error='服务停止，排队检测已取消')
             self.futures.pop(key,None)
             self._dispatch()
+    def _request(self,target,run_id,prompt):
+        # Capture a fresh holder per probe so a late callback cannot change the
+        # next probe, even within the same run. Live samples never touch SQLite.
+        # Mask the saved round median until this request receives its own first text.
+        current={'performance':None}
+        def progress(value):
+            metrics=performance_values(value)
+            if metrics and not self.stop_event.is_set():
+                with self._stream_lock:current['performance']={**metrics,'live':True}
+        with self._stream_lock:self._streams[run_id]=current
+        try:
+            return self.adapter.request({**target,'_on_performance':progress},prompt)
+        finally:
+            with self._stream_lock:self._streams.pop(run_id,None)
+
     def _work(self,target,run_id,source):
         outputs=[];network_errors=[]
         try:
@@ -93,7 +110,7 @@ class Engine:
                 start=time.monotonic()
                 probe={'ordinal':ordinal,'expected_count':challenge['expected_count'],'prompt':challenge['prompt']}
                 try:
-                    result=self.adapter.request(target,challenge['prompt']);count=len(parse_numbers(result['text']))
+                    result=self._request(target,run_id,challenge['prompt']);count=len(parse_numbers(result['text']))
                     valid=count>=max(80,math.ceil(challenge['expected_count']*.55))
                     probe.update(result);probe.update({'parsed_count':count,'valid':valid,'error':None if valid else '完整输出中的有效数字不足'})
                     if valid:outputs.append({'text':result['text'],'expected_count':challenge['expected_count']})
@@ -150,6 +167,10 @@ class Engine:
     def snapshot(self):
         with self.store.lock:
             settings=self.store.settings();targets=self.store.targets();version=self.store.version
+            with self._stream_lock:
+                for target in targets:
+                    active=target['active_run']
+                    if active:active.update(self._streams.get(active['id'],{}))
         counts={};now=time.time()
         catalog=self.adapter.catalog();names={p['id']:p['name'] for p in catalog['providers']}
         banks={}

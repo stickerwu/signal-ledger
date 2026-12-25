@@ -1,6 +1,13 @@
 export {}
 declare global {
+  interface SpeedSample {
+    ttft_ms?: number | null; tokens_per_second?: number | null; estimated?: boolean; live?: boolean
+  }
   interface Window {
+    LedgerSpeed: {
+      format: (sample?: SpeedSample | null) => {latency:string; speed:string; text:string}
+      current: (target:any) => SpeedSample | null | undefined
+    }
     ledger: {
       getState: () => any
       getView: () => string

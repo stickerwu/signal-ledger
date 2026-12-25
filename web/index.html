@@ -8,6 +8,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/dashboard.css">
   <script src="/assets/timeline-core.js" defer></script>
+  <script src="/assets/speed.js" defer></script>
   <script src="/assets/compat.js" defer></script>
   <script src="/assets/compare-brush.js" defer></script>
   <script src="/assets/compare-changes.js" defer></script>
@@ -47,7 +48,7 @@
    <div class="compare-heading"><div><h1>模型观测</h1><span id="hero-model"></span></div><p id="plan-description">正在读取检测计划…</p></div>
    <div class="hero-actions">
     <button class="button" id="auto-toggle" data-action="toggle-auto" disabled>暂停自动检测</button>
-    <button class="button" data-action="temporary"><img class="icon" src="/icons/play.svg" alt="">临时检测</button>
+    <button class="button" data-action="temporary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 11-13h-9z"/></svg>临时检测</button>
     <button class="button primary" data-action="run-all" id="run-all" aria-describedby="plan-cost" disabled><img class="icon" src="/icons/play.svg" alt=""><span id="run-label">检测本轮</span></button>
     <small id="plan-cost"></small>
    </div>
@@ -56,7 +57,7 @@
   <div id="timeline-channels" aria-label="自动检测渠道概览"></div>
   <section class="comparison-board" aria-labelledby="timeline-title">
    <header class="board-heading">
-    <h2 id="timeline-title">观测时间线</h2>
+    <h2 id="timeline-title"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>观测时间线</h2>
     <div class="period-switch" role="group" aria-label="观测时间范围">
      <button data-overview-days="1">近 24 小时</button><button data-overview-days="7" class="selected">近 7 天</button><button data-overview-days="30">近 30 天</button>
     </div>
@@ -115,7 +116,7 @@
    <header class="page-intro"><div><button type="button" class="text-button return-link" data-action="history-back">← 返回</button><h1 id="history-title"></h1><p id="history-subtitle"></p></div>
    <button class="button" data-action="export-target">导出此线路</button></header>
    <p id="history-error" role="alert" hidden></p>
-  <div class="history-content"><div id="probe-detail"></div><div class="history-facts" id="history-facts"></div><div class="history-toolbar"><div class="segmented" id="period-buttons"><button data-days="1">1 天</button><button data-days="7" class="selected">7 天</button><button data-days="30">30 天</button></div><span id="history-count" class="subtle"></span></div><div class="chart-box"><div class="chart-heading"><b>候选模型时间线</b><span class="subtle">按真实检测时间排列 · 点选记录查看探针</span></div><div id="history-chart"></div><div id="chart-legend" class="chart-legend"></div></div><h3 class="section-heading">候选切换记录 <span class="subtle">仅比较已采纳且 ≥90% 的完整观测</span></h3><div id="change-list" class="change-list"></div><h3 class="section-heading">全部探测记录</h3><div class="table-wrap"><table class="history-table"><thead><tr><th>时间 / 来源</th><th>指纹候选</th><th>状态 / 概率</th><th>耗时</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div><button id="more-history" class="button wide hidden" data-action="more-history">加载更多记录</button></div>
+  <div class="history-content"><div id="probe-detail"></div><div class="history-facts" id="history-facts"></div><div class="history-toolbar"><div class="segmented" id="period-buttons"><button data-days="1">1 天</button><button data-days="7" class="selected">7 天</button><button data-days="30">30 天</button></div><span id="history-count" class="subtle"></span></div><div class="chart-box"><div class="chart-heading"><b>候选模型时间线</b><span class="subtle">按真实检测时间排列 · 点选记录查看探针</span></div><div id="history-chart"></div><div id="chart-legend" class="chart-legend"></div></div><h3 class="section-heading">候选切换记录 <span class="subtle">仅比较已采纳且 ≥90% 的完整观测</span></h3><div id="change-list" class="change-list"></div><h3 class="section-heading">全部探测记录</h3><div class="table-wrap"><table class="history-table"><thead><tr><th>时间 / 来源</th><th>指纹候选</th><th>状态 / 概率</th><th>首字耗时</th><th>输出速度</th><th>总耗时</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div><button id="more-history" class="button wide hidden" data-action="more-history">加载更多记录</button></div>
   </section>
  </section>
  <section id="events-view" hidden></section>

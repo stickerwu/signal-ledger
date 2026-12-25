@@ -151,6 +151,27 @@ test('Settings: policy round-trip and guarded patch keep concurrent plan and unr
   assert.equal(el('#interval').value,'61','clean form should follow external edits')
 })
 
+test('Settings: click feedback defaults on, supports discard, guarded save and external changes', async t => {
+  const {el,click,save,calls,send} = await page(t)
+  const sound = el('#sound-enabled')
+  assert.equal(sound?.getAttribute('aria-checked'),'true')
+  await click(sound)
+  assert.equal(sound.getAttribute('aria-checked'),'false')
+  await click(el('#settings-discard'))
+  assert.equal(sound.getAttribute('aria-checked'),'true')
+  await click(sound)
+  await save()
+  assert.deepEqual(calls[0],{sound_enabled:false,expected_settings:{sound_enabled:true}})
+  const newer = snapshot()
+  newer.settings.sound_enabled = false
+  await send('state',newer)
+  assert.equal(sound.getAttribute('aria-checked'),'false')
+  await click(sound)
+  await send('state',snapshot())
+  assert.match(el('#settings-error').textContent,/点击音效/)
+  assert.equal(el('#settings-save').disabled,true)
+})
+
 test('Settings: reverting the final edited field catches up with an intervening snapshot', async t => {
   const {el,field,send} = await page(t)
   await field('#interval','39')

@@ -1,5 +1,5 @@
 /* One frame for the browser and desktop webview. Native controls mount on Windows. */
-:root{--frame:46px;--rail:clamp(184px,15vw,220px);--canvas:#f5f5f8;--divider:#e1e2e9;scroll-padding-top:calc(var(--frame) + 10px)}
+:root{--frame:46px;--rail:clamp(202px,15vw,220px);--canvas:#f5f5f8;--divider:#e1e2e9;scroll-padding-top:calc(var(--frame) + 10px)}
 :root[data-nav=compact]{--rail:58px}
 .skip-workspace{position:fixed;z-index:19;top:5px;left:8px;transform:translateY(-150%);background:white;padding:6px 10px;border-radius:6px}
 .skip-workspace:focus{transform:none}
@@ -54,7 +54,7 @@
 .compare-hero .hero-actions{flex:none;gap:7px 9px;display:grid;grid-template-columns:auto auto auto;margin:0}
 .compare-hero .hero-actions .button{min-height:35px;padding:7px 13px;gap:7px;border-radius:8px;font-size:13px;color:#292c3a;border-color:#d9dbe4}
 .compare-hero .hero-actions .icon{width:15px;height:15px}
-.compare-hero .hero-actions #run-all{background:#514bea;color:white;border-color:#4e48dd;min-width:121px;font-weight:600}
+.compare-hero .hero-actions #run-all{background:linear-gradient(180deg,#665cf9,#5045db);color:white;border-color:#5249d9;min-width:121px;font-weight:600;box-shadow:inset 0 1px 0 #ffffff26,0 3px 6px #3933bf24}
 .compare-hero .hero-actions #run-all:disabled{opacity:.74}
 .compare-hero #run-all:enabled:hover{background:#413cc9}
 .compare-hero #plan-cost{grid-column:1/-1;justify-self:end;color:#626676;font-size:12px;text-align:right}
@@ -75,6 +75,6 @@
  .compare-hero .hero-actions{width:100%;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
  .compare-hero .hero-actions .button{padding:7px 4px;min-height:39px;font-size:13px}
  .compare-hero .hero-actions #run-all{min-width:0}
- .compare-hero .hero-actions .icon{display:none}
+ .compare-hero .hero-actions :is(.icon,svg){display:none}
 }
 @media(max-width:400px){.compare-header:has(#app-update-trigger:not([hidden])) .app-brand b{display:none}}

@@ -51,6 +51,17 @@ class SettingsConflictTests(unittest.TestCase):
                 self.assertEqual(self.post(path, expected_settings=bad, **patch)[0], 400)
         self.assertEqual(self.store.version, before)
 
+    def test_click_sound_saves_independently_and_rejects_invalid_or_outdated_values(self):
+        settings = self.store.settings()
+        self.assertIs(settings['sound_enabled'], True)
+        for invalid in (1, None, 'false'):
+            self.assertEqual(self.post('/api/settings', sound_enabled=invalid)[0], 400)
+        status, saved = self.post('/api/settings', expected_settings={'sound_enabled':True}, sound_enabled=False)
+        self.assertEqual(status, 200)
+        self.assertEqual(saved, {**settings,'sound_enabled':False})
+        self.assertEqual(self.post('/api/settings', expected_settings={'sound_enabled':True}, sound_enabled=True)[0], 409)
+        self.assertIs(self.engine.snapshot()['settings']['sound_enabled'], False)
+
     def test_unrelated_changes_and_default_bank_flags_do_not_conflict(self):
         self.assertEqual(self.post('/api/settings', bank_auto={'modeltrace':False}, interval_minutes=55)[0], 200)
         status, saved = self.post('/api/settings', expected_settings={'bank_auto':{'lm-detector':True}},

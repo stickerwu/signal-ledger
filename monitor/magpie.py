@@ -97,7 +97,7 @@ class Magpie:
                 'Content-Type':'application/json','Accept':'text/event-stream','User-Agent':'ModelTrace-Local/2.0'})
             response=conn.getresponse()
             if response.status!=200:raise TransportError('Magpie '+model['protocol']+' 请求失败：HTTP '+str(response.status))
-            return {**read_stream(response,model['protocol'],start),'request_context':context}
+            return {**read_stream(response,model['protocol'],start,target.get('_on_performance')),'request_context':context}
         except (OSError,http.client.HTTPException) as exc:raise TransportError('无法完成 Magpie 请求，请检查 Magpie、VPN 或上游可用性') from exc
         finally:conn.close()
 

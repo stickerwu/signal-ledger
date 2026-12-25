@@ -8,13 +8,14 @@ import { TEMPORARY_LIMIT, formatMatch, isRunning, reconcileRuns, submitTemporary
 type Route = {id:string; provider_id:string; provider_name:string; model:string; protocol:string; available:boolean}
 type Run = Omit<Route, 'protocol' | 'available'> & {
   target_id:string; state:string; started_at:number; progress:number; source?:string; signal?:string; error?:string
-  candidate?:string; candidate_label?:string; probability?:number
+  candidate?:string; candidate_label?:string; probability?:number; performance?:SpeedSample
 }
 type Snapshot = {
   targets:{id:string; provider_id:string; provider_name:string; model:string; active_run?:Omit<Run, 'provider_id' | 'provider_name' | 'model'>}[]
   catalog:{router_ready:boolean}; settings:{parallel_targets:number}; disconnected?:boolean
 }
 const ledger = () => window.ledger
+const speed = window.LedgerSpeed.format
 function message(error:unknown, fallback:string) {
   return error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : fallback
 }
@@ -264,7 +265,10 @@ onBeforeUnmount(() => {
       <p v-if="historyView && historyError" class="tmp-error" role="alert">{{ historyError }}</p>
       <div v-if="!rows.length && !historyError" class="tmp-empty">{{ historyBusy ? '正在读取历史…' : '临时检测完成后，可在这里回查候选和探针' }}</div>
       <div v-for="r in rows" :key="r.id" class="tmp-result" :data-record="r.id">
-        <span class="tmp-identity"><strong>{{ r.provider_name }} / {{ r.model }}</strong><small v-if="r.started_at != null">{{ date.format(r.started_at * 1000) }}</small></span>
+        <span class="tmp-identity"><strong>{{ r.provider_name }} / {{ r.model }}</strong>
+          <small v-if="r.started_at != null">{{ date.format(r.started_at * 1000) }}</small>
+          <small v-if="r.performance || isRunning(r)" class="tmp-speed">{{ speed(r.performance).text }}</small>
+        </span>
         <span class="tmp-signal" :data-signal="r.signal || r.state">{{ signals[r.signal || r.state] || '等待结果' }}</span>
         <span v-if="isRunning(r)" class="tmp-progress">
           <progress max="3" :value="r.progress || 0" :aria-label="r.provider_name+' '+r.model+' 采样进度'" />{{ r.progress || 0 }}/3

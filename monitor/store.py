@@ -1,8 +1,30 @@
-import collections,json,sqlite3,threading,time,uuid
+import collections,json,math,sqlite3,threading,time,uuid
 from pathlib import Path
+from statistics import median
 from .domain import classify,reliable_prediction
 
-DEFAULTS={'auto_enabled':True,'interval_minutes':30,'provider_schedules':{},'parallel_targets':2,'bank_auto':{}}
+DEFAULTS={'auto_enabled':True,'interval_minutes':30,'provider_schedules':{},'parallel_targets':2,'bank_auto':{},'sound_enabled':True}
+
+def performance_values(value):
+    """Keep only measured, JSON-safe fields. Missing metrics are not zeroes."""
+    if not isinstance(value,dict):return None
+    def metric(key):
+        v=value.get(key)
+        if type(v) in (int,float) and 0<=v<math.inf:return v
+    ttft=metric('ttft_ms');speed=metric('tokens_per_second')
+    if ttft is None and speed is None:return None
+    return {'ttft_ms':ttft,'tokens_per_second':speed,'estimated':value.get('estimated') is True}
+
+
+def round_performance(samples):
+    if not samples:return None
+    def middle(key):
+        values=[s[key] for s in samples if s[key] is not None]
+        return median(values) if values else None
+    return {'ttft_ms':middle('ttft_ms'),'tokens_per_second':middle('tokens_per_second'),
+            'estimated':any(s['estimated'] and s['tokens_per_second'] is not None for s in samples),
+            'samples':len(samples)}
+
 
 class Store:
     def __init__(self,path,candidates=None):
@@ -42,7 +64,8 @@ class Store:
         # Migrate existing local history without replacing it.
         for table,columns in {
             'targets':{'config_revision':'INTEGER NOT NULL DEFAULT 1','fingerprint_source':"TEXT NOT NULL DEFAULT 'modeltrace'",'auto_enabled':'INTEGER NOT NULL DEFAULT 1'},
-            'runs':{'expected_model':'TEXT','effort':'TEXT','config_revision':'INTEGER NOT NULL DEFAULT 1','recovered_at':'REAL','fingerprint_source':"TEXT NOT NULL DEFAULT 'modeltrace'",'probe_context_json':'TEXT','never_started':'INTEGER NOT NULL DEFAULT 0'},
+            'runs':{'expected_model':'TEXT','effort':'TEXT','config_revision':'INTEGER NOT NULL DEFAULT 1','recovered_at':'REAL','fingerprint_source':"TEXT NOT NULL DEFAULT 'modeltrace'",'probe_context_json':'TEXT','never_started':'INTEGER NOT NULL DEFAULT 0','performance_json':'TEXT'},
+            'probes':{'performance_json':'TEXT'},
             'events':{'config_revision':'INTEGER NOT NULL DEFAULT 1'},
         }.items():
             existing={r['name'] for r in self.db.execute('PRAGMA table_info('+table+')')}
@@ -136,9 +159,17 @@ class Store:
         with self.lock,self.db:
             data={'run_id':run_id,'expected_count':0,'prompt':'','text':'','parsed_count':0,'valid':False,'elapsed':0,'error':None,**probe}
             data['usage_json']=json.dumps(data.get('usage') or {})
-            self.db.execute('''INSERT OR REPLACE INTO probes(run_id,ordinal,expected_count,prompt,text,parsed_count,valid,elapsed,error,usage_json)
-            VALUES (:run_id,:ordinal,:expected_count,:prompt,:text,:parsed_count,:valid,:elapsed,:error,:usage_json)''',data)
-            self.db.execute('UPDATE runs SET progress=(SELECT COUNT(*) FROM probes WHERE run_id=?) WHERE id=?',(run_id,run_id));self.version+=1
+            performance=performance_values(data.get('performance'))
+            data['performance_json']=json.dumps(performance) if performance else None
+            self.db.execute('''INSERT OR REPLACE INTO probes(run_id,ordinal,expected_count,prompt,text,parsed_count,valid,elapsed,error,usage_json,performance_json)
+            VALUES (:run_id,:ordinal,:expected_count,:prompt,:text,:parsed_count,:valid,:elapsed,:error,:usage_json,:performance_json)''',data)
+            # Recompute over at most three saved probes once per completed sample.
+            # A repeated ordinal must replace its prior contribution, not count twice.
+            rows=self.db.execute('SELECT performance_json FROM probes WHERE run_id=?',(run_id,)).fetchall()
+            summary=round_performance([json.loads(r[0]) for r in rows if r[0]])
+            self.db.execute('UPDATE runs SET progress=?,performance_json=? WHERE id=?',
+                            (len(rows),json.dumps(summary) if summary else None,run_id))
+            self.version+=1
 
     def finish_run(self,run_id,state,result=None,error=None,finished_at=None):
         with self.lock,self.db:
@@ -215,6 +246,8 @@ class Store:
         if row is None:return None
         data=dict(row);data['result']=json.loads(data.pop('score_json') or 'null')
         data['probe_context']=json.loads(data.pop('probe_context_json',None) or 'null')
+        performance=data.pop('performance_json',None)
+        if performance:data['performance']=json.loads(performance)
         return data
 
     def history(self,target_id,limit=100,offset=0,days=None):
@@ -230,7 +263,7 @@ class Store:
             total=self.db.execute("SELECT COUNT(*) FROM runs WHERE source='temporary'").fetchone()[0]
             if offset>=total:return {'total':total,'items':[]}
             rows=self.db.execute('''SELECT r.id,r.target_id,t.provider_name,t.provider_id,t.model,
-                r.state,r.signal,r.started_at,r.finished_at,r.progress,r.error,r.score_json,r.fingerprint_source
+                r.state,r.signal,r.started_at,r.finished_at,r.progress,r.error,r.score_json,r.fingerprint_source,r.performance_json
                 FROM runs r JOIN targets t ON t.id=r.target_id WHERE r.source='temporary'
                 ORDER BY r.started_at DESC,r.id DESC LIMIT ? OFFSET ?''',(limit,offset)).fetchall()
         items=[]
@@ -240,6 +273,7 @@ class Store:
                 'state','signal','started_at','finished_at','progress','error')}
             item.update(candidate=observation['candidate'],candidate_label=observation['candidate_label'] or observation['candidate'],
                         probability=observation['probability'],bank_source=observation['bank_source'])
+            if 'performance' in observation:item['performance']=observation['performance']
             items.append(item)
         return {'total':total,'items':items}
 
@@ -265,6 +299,7 @@ class Store:
         source,commit=Store.bank_key(run)
         probability=result.get('probability')
         return {**{k:run.get(k) for k in ['id','state','signal','started_at','finished_at','config_revision']},
+            **({'performance':run['performance']} if 'performance' in run else {}),
             'candidate':result.get('prediction'),'probability':probability,'bank_source':source,'probe_context':run.get('probe_context'),
             'candidate_label':result.get('prediction_name') if source=='lm-detector' and result.get('prediction') else result.get('prediction'),
             'bank_commit':commit if run['state']=='complete' else None,
@@ -295,7 +330,10 @@ class Store:
             if row is None:raise KeyError('检测记录不存在')
             data=self._run(row);data['probes']=[]
             for p in self.db.execute('SELECT * FROM probes WHERE run_id=? ORDER BY ordinal',(run_id,)):
-                item=dict(p);item['usage']=json.loads(item.pop('usage_json') or '{}');item['valid']=bool(item['valid']);data['probes'].append(item)
+                item=dict(p);item['usage']=json.loads(item.pop('usage_json') or '{}');item['valid']=bool(item['valid'])
+                performance=item.pop('performance_json')
+                if performance:item['performance']=json.loads(performance)
+                data['probes'].append(item)
             return data
 
     def targets(self):

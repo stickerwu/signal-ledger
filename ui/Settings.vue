@@ -4,6 +4,7 @@ import { ButtonBase, Input, Switch, Tabs, TabsList, TabsTrigger } from 'beui-vue
 import { ArrowUpRight, CircleHelp, Database, RefreshCw, RotateCcw, Save } from 'lucide-vue-next'
 import ScheduleEditor from './ScheduleEditor.vue'
 import { draftFrom, scheduleIssue } from './selection.mjs'
+import { useClickSounds } from './sounds'
 
 type Schedule = ReturnType<typeof draftFrom>['schedules'][string]
 type Row = { id:string; name:string; selected:number; count:number }
@@ -11,7 +12,7 @@ type Bank = { name?:string; models:string[]; commit?:string; update?:{
   last_checked?:number; state?:string; message?:string; rollback_available?:boolean
 } }
 type Draft = {
-  auto_enabled:boolean; interval_minutes:number; parallel_targets:number
+  auto_enabled:boolean; interval_minutes:number; parallel_targets:number; sound_enabled:boolean
   bank_auto:Record<string,boolean>; provider_schedules:Record<string,Schedule>
 }
 const props = defineProps<{state:any; active:boolean}>()
@@ -35,7 +36,7 @@ function snapshot() {
     row.count++
     rows.set(row.id, row)
   }
-  const values: Draft = {auto_enabled:settings.auto_enabled, interval_minutes:settings.interval_minutes,
+  const values: Draft = {auto_enabled:settings.auto_enabled, interval_minutes:settings.interval_minutes, sound_enabled:settings.sound_enabled !== false,
     parallel_targets:settings.parallel_targets ?? 2, provider_schedules:structuredClone(toRaw(settings.provider_schedules ?? {})),
     bank_auto:Object.fromEntries(Object.keys(banks.value).map(id => [id,settings.bank_auto?.[id] !== false]))}
   const enabled = (r:Row) => r.selected > 0 && values.provider_schedules[r.id]?.auto_enabled !== false
@@ -45,7 +46,7 @@ const latest = computed(() => props.state ? snapshot() : null)
 const serverKey = computed(() => JSON.stringify(latest.value))
 const savedKey = ref('')
 const baseline = shallowRef<ReturnType<typeof snapshot> | null>(null)
-const draft = ref<Draft>({auto_enabled:false, interval_minutes:30, parallel_targets:2, provider_schedules:{}, bank_auto:{}})
+const draft = ref<Draft>({auto_enabled:false, interval_minutes:30, parallel_targets:2, sound_enabled:true, provider_schedules:{}, bank_auto:{}})
 function reset() {
   if (!latest.value || saving.value) return
   savedKey.value = serverKey.value
@@ -61,6 +62,7 @@ const changes = computed(() => {
   if (saved.auto_enabled !== values.auto_enabled) patch.auto_enabled = values.auto_enabled
   if (saved.interval_minutes !== values.interval_minutes) patch.interval_minutes = values.interval_minutes
   if (saved.parallel_targets !== values.parallel_targets) patch.parallel_targets = values.parallel_targets
+  if (saved.sound_enabled !== values.sound_enabled) patch.sound_enabled = values.sound_enabled
   for (const [id, auto] of Object.entries(values.bank_auto)) {
     if (saved.bank_auto[id] !== auto) (patch.bank_auto ??= {})[id] = auto
   }
@@ -78,6 +80,8 @@ const changes = computed(() => {
   return patch
 })
 const dirty = computed(() => Object.keys(changes.value).length > 0)
+// The settings page stays mounted across navigation, so an unsaved change can be previewed anywhere.
+useClickSounds(() => changes.value.sound_enabled ?? (dirty.value ? latest.value?.values : baseline.value?.values)?.sound_enabled ?? false)
 const changedElsewhere = computed(() => dirty.value && serverKey.value !== savedKey.value)
 // Guard only the fields this draft writes. The server compares the same original
 // values under its settings lock, including changes made after the last poll.
@@ -86,7 +90,7 @@ const fieldGuard = computed(() => {
   const expected:Record<string,boolean|number|Record<string,boolean>> = {}
   const conflicts:string[] = []
   if (original && current) {
-    const names = {auto_enabled:'自动检测总开关', interval_minutes:'默认检测间隔', parallel_targets:'并行检测数量'}
+    const names = {auto_enabled:'自动检测总开关', interval_minutes:'默认检测间隔', parallel_targets:'并行检测数量', sound_enabled:'点击音效'}
     for (const key of Object.keys(names) as (keyof typeof names)[]) {
       if (!(key in changes.value)) continue
       expected[key] = original[key]
@@ -138,8 +142,9 @@ async function save() {
   saving.value = true
   const original = baseline.value
   try {
-    const result = await window.ledger.api('/api/settings', {expected_plan:original.plan,
-      expected_schedules:original.values.provider_schedules, ...fieldGuard.value.guard, ...changes.value})
+    const soundOnly = 'sound_enabled' in changes.value && Object.keys(changes.value).length === 1
+    const planGuard = soundOnly ? {} : {expected_plan:original.plan, expected_schedules:original.values.provider_schedules}
+    const result = await window.ledger.api('/api/settings', {...planGuard, ...fieldGuard.value.guard, ...changes.value})
     const before = props.state
     await window.ledger.refresh()
     await nextTick()
@@ -221,6 +226,10 @@ onBeforeUnmount(() => {
             :disabled="saving" :model-value="String(draft.parallel_targets || '')" :error="parallelInvalid" @update:model-value="draft.parallel_targets = Number($event)" />条</div>
         </div>
         <p class="prefs-note"><CircleHelp :size="15" />每条线路每轮按顺序发送 3 条探针。检测模型与各渠道策略可在自动检测页统一调整。</p>
+        <div class="prefs-row">
+          <div><label for="sound-enabled">点击音效</label><p id="sound-help">点击按钮或切换开关时播放轻音，后台检测保持静音。切换可试听，保存后记住偏好。</p></div>
+          <Switch id="sound-enabled" v-model:checked="draft.sound_enabled" :disabled="saving" aria-label="点击音效" aria-describedby="sound-help" />
+        </div>
       </section>
       <section v-show="tab==='channels'" id="settings-panel-channels" data-settings-panel="channels" role="tabpanel" aria-labelledby="settings-tab-channels" tabindex="0">
         <div class="prefs-row">

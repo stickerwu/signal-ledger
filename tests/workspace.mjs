@@ -25,6 +25,7 @@ export async function workspace(state, api) {
   }
   const settle = () => new Promise(resolve => setTimeout(resolve, 12))
   async function click(el) { if (!el) throw new Error('Expected a visible control'); el.click(); await settle() }
+  window.eval(read('assets/speed.js'))
   window.eval(bundle)
   await settle()
   return {window,document,click,settle,close:()=>window.close()}

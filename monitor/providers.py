@@ -306,7 +306,7 @@ class ProviderRouter:
                 if response.status != 200:
                     raise TransportError('供应商请求失败，HTTP '+str(response.status))
                 try:
-                    result = read_stream(response,protocol,start)
+                    result = read_stream(response,protocol,start,target.get('_on_performance'))
                 except TransportError:
                     raise TransportError('供应商未返回完整文本，请确认协议与流式输出支持') from None
                 if _contains_key(key,result['text']) or _contains_key(key,json.dumps(result,ensure_ascii=False)):

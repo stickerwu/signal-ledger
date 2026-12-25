@@ -3,6 +3,7 @@ const elements=new Map(),listeners={},elapsed={dataset:{elapsed:'100'},textConte
 function element(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:'',checked:false,dataset:{},style:{},classList:{add(){},remove(){},toggle(){}},addEventListener(){},querySelector(){return {focus(){}}},querySelectorAll(){return []},focus(){},scrollIntoView(){}});return elements.get(id);}
 const context=vm.createContext({console,URL,Blob,setTimeout,clearTimeout,setInterval(){},fetch:()=>new Promise(()=>{}),document:{activeElement:{focus(){}},body:{style:{}},getElementById:element,querySelector:()=>({content:'test-token'}),querySelectorAll:s=>s==='[data-elapsed]'?[elapsed]:[],addEventListener:(name,fn)=>listeners[name]=fn}});
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/assets/timeline-core.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/assets/speed.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/assets/compare-changes.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/assets/compare-matches.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/app.js'),'utf8'),context);

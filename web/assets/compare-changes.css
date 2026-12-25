@@ -1,6 +1,6 @@
 .comparison-changes{
  container-type:inline-size;margin:14px 0;padding:0 18px 7px;
- background:#fff;border:1px solid #d9deea;border-radius:13px;color:#171a25;
+ background:#fff;border:1px solid var(--divider);border-radius:16px;color:#171a25;box-shadow:var(--surface-shadow);
 }
 .comparison-changes>header{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;min-height:51px;padding:12px 0;border-bottom:1px solid #e2e5ef}
 .comparison-changes h2{margin:0;font-size:18px;line-height:1.35;color:#111421;font-weight:700;letter-spacing:-.02em}

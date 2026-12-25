@@ -47,7 +47,7 @@ export function reconcileRuns(rows, targets) {
       progress:run.progress ?? (run.state === 'complete' ? 3 : row.progress),
       candidate:run.candidate ?? run.result?.prediction,
       candidate_label:run.candidate_label ?? (run.fingerprint_source === 'lm-detector' ? run.result?.prediction_name : null),
-      probability:run.probability ?? run.result?.probability}
+      performance:run.performance, probability:run.probability ?? run.result?.probability}
   })
 }
 

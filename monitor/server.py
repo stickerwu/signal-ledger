@@ -21,9 +21,10 @@ def settings_values(body):
         flags=body['bank_auto']
         if not isinstance(flags,dict) or set(flags)-BANK_NAMES.keys() or any(type(v) is not bool for v in flags.values()):raise ValueError()
         values['bank_auto']=flags
-    if 'auto_enabled' in body:
-        if type(body['auto_enabled']) is not bool:raise ValueError()
-        values['auto_enabled']=body['auto_enabled']
+    for key in ('auto_enabled','sound_enabled'):
+        if key in body:
+            if type(body[key]) is not bool:raise ValueError()
+            values[key]=body[key]
     if 'interval_minutes' in body:
         if type(body['interval_minutes']) is not int or not 5<=body['interval_minutes']<=1440:raise ValueError()
         values['interval_minutes']=body['interval_minutes']
