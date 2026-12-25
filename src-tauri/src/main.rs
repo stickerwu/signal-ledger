@@ -1,8 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_update;
+#[cfg(windows)]
+mod window_frame;
+
 use std::{
     env, fs,
-    io::{self, BufRead, BufReader, Read},
+    io::{self, BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
@@ -20,22 +24,97 @@ use tauri::{
 // Only the process started by this window belongs to us. Closing stdin also
 // releases the Python server if the host exits before the normal shutdown path.
 #[derive(Default)]
-struct Service(Mutex<Option<Child>>);
+struct Service {
+    child: Mutex<Option<Child>>,
+    control: Mutex<Option<UpdateControl>>,
+}
+
+// Update protocol (ASCII lines, flush each reply): PREPARE_UPDATE <decimal id>
+// -> SIGNAL_LEDGER_UPDATE=<id>:READY or SIGNAL_LEDGER_UPDATE=<id>:BUSY.
+// READY reserves the idle engine under its lock for 10s. Only the matching
+// READY within 4s authorizes closing stdin; a lost answer expires harmlessly.
+struct UpdateControl {
+    sequence: u64,
+    replies: mpsc::Receiver<String>,
+}
+
+impl UpdateControl {
+    fn new(stdout: impl Read + Send + 'static) -> Self {
+        let (tx, replies) = mpsc::sync_channel(4);
+        thread::spawn(move || {
+            let mut reader = BufReader::new(stdout);
+            loop {
+                let mut line = String::new();
+                if reader.by_ref().take(128).read_line(&mut line).is_err() || !line.ends_with('\n')
+                {
+                    return;
+                }
+                if tx
+                    .send(line.trim_end_matches(['\r', '\n']).to_owned())
+                    .is_err()
+                {
+                    return;
+                }
+            }
+        });
+        Self {
+            sequence: 0,
+            replies,
+        }
+    }
+
+    fn reserve(&mut self, stdin: &mut impl Write, timeout: Duration) -> io::Result<bool> {
+        self.sequence += 1;
+        let expected = format!("SIGNAL_LEDGER_UPDATE={}:", self.sequence);
+        let deadline = Instant::now() + timeout;
+        writeln!(stdin, "PREPARE_UPDATE {}", self.sequence)?;
+        stdin.flush()?;
+        while let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
+            let line = self
+                .replies
+                .recv_timeout(remaining)
+                .map_err(io::Error::other)?;
+            // A delayed READY from a timed-out request cannot authorize a retry.
+            match line.strip_prefix(&expected) {
+                Some("READY") if Instant::now() < deadline => return Ok(true),
+                Some("BUSY") => return Ok(false),
+                Some(_) => return Err(io::ErrorKind::InvalidData.into()),
+                None => continue,
+            }
+        }
+        Err(io::ErrorKind::TimedOut.into())
+    }
+}
 
 impl Service {
-    fn stop(&self) {
-        if let Some(mut child) = self.0.lock().unwrap().take() {
+    fn prepare_update(&self) -> io::Result<bool> {
+        let mut child = self.child.lock().unwrap();
+        let child = child.as_mut().ok_or(io::ErrorKind::BrokenPipe)?;
+        let mut control = self.control.lock().unwrap();
+        let control = control.as_mut().ok_or(io::ErrorKind::BrokenPipe)?;
+        let stdin = child.stdin.as_mut().ok_or(io::ErrorKind::BrokenPipe)?;
+        if !control.reserve(stdin, Duration::from_secs(4))? {
+            return Ok(false);
+        }
+        // Commit shutdown immediately, while the Python scheduler is reserved.
+        drop(child.stdin.take());
+        Ok(true)
+    }
+
+    fn stop(&self) -> bool {
+        if let Some(mut child) = self.child.lock().unwrap().take() {
             drop(child.stdin.take());
             let deadline = Instant::now() + Duration::from_secs(8);
             while Instant::now() < deadline {
-                if let Ok(Some(_)) = child.try_wait() {
-                    return;
+                if let Ok(Some(status)) = child.try_wait() {
+                    return status.success();
                 }
                 thread::sleep(Duration::from_millis(60));
             }
             let _ = child.kill();
             let _ = child.wait();
         }
+        false
     }
 }
 
@@ -85,17 +164,16 @@ fn launch(service: &Service, data: &Path, smoke: bool) -> io::Result<u16> {
     }
     let mut child = command.spawn()?;
     let stdout = child.stdout.take().expect("piped stdout");
-    *service.0.lock().unwrap() = Some(child);
-    let (tx, rx) = mpsc::channel();
-    thread::spawn(move || {
-        let mut line = String::new();
-        let _ = BufReader::new(stdout.take(128)).read_line(&mut line);
-        let _ = tx.send(ready_port(&line));
-    });
-    rx.recv_timeout(Duration::from_secs(100))
+    *service.child.lock().unwrap() = Some(child);
+    let control = UpdateControl::new(stdout);
+    let port = control
+        .replies
+        .recv_timeout(Duration::from_secs(100))
         .ok()
-        .flatten()
-        .ok_or_else(|| io::Error::other("Service startup failed or timed out"))
+        .and_then(|line| ready_port(&line))
+        .ok_or_else(|| io::Error::other("Service startup failed or timed out"))?;
+    *service.control.lock().unwrap() = Some(control);
+    Ok(port)
 }
 
 fn main() {
@@ -108,6 +186,13 @@ fn main() {
     };
     let temp = profile.clone();
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            app_update::app_update_status,
+            app_update::app_update_settings,
+            app_update::app_update_check,
+            app_update::app_update_install,
+        ])
         .manage(Service::default())
         .setup(move |app| {
             let data = if let Some(folder) = temp {
@@ -141,10 +226,18 @@ fn main() {
                     })
                     .on_new_window(|_, _| NewWindowResponse::Deny)
                     .on_page_load(move |window, page| {
-                        if smoke
-                            && page.event() == PageLoadEvent::Finished
-                            && is_dashboard(page.url(), loaded.load(Ordering::Acquire))
-                        {
+                        if !is_dashboard(page.url(), loaded.load(Ordering::Acquire)) {
+                            return;
+                        }
+                        #[cfg(windows)]
+                        if page.event() == PageLoadEvent::Started {
+                            // A reload or failed navigation must not strand a borderless window.
+                            let _ = window.set_decorations(true);
+                        } else if page.url().path() == "/" {
+                            window_frame::mount(window, smoke);
+                        }
+                        #[cfg(not(windows))]
+                        if smoke && page.event() == PageLoadEvent::Finished {
                             window.app_handle().exit(0);
                         }
                     })
@@ -154,6 +247,10 @@ fn main() {
                 let result = launch(&host.state::<Service>(), &data, smoke).and_then(|p| {
                     port.store(p, Ordering::Release);
                     let url = Url::parse(&format!("http://127.0.0.1:{p}/")).unwrap();
+                    app_update::setup(&host, &data, p, smoke)?;
+                    #[cfg(windows)]
+                    host.add_capability(window_frame::capability(p))
+                        .map_err(io::Error::other)?;
                     window.navigate(url).map_err(io::Error::other)
                 });
                 if result.is_err() {
@@ -189,6 +286,45 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn update_control_readiness_and_retries_are_correlated() {
+        let mut pipe = UpdateControl::new(
+            &b"SIGNAL_LEDGER_READY=35482\r\nSIGNAL_LEDGER_UPDATE=1:READY\nSIGNAL_LEDGER_UPDATE=2:BUSY\r\nSIGNAL_LEDGER_UPDATE=3:READY\n"[..],
+        );
+        let wait = Duration::from_secs(1);
+        assert_eq!(
+            ready_port(&pipe.replies.recv_timeout(wait).unwrap()),
+            Some(35482)
+        );
+        let mut stdin = Vec::new();
+        assert!(pipe.reserve(&mut stdin, Duration::ZERO).is_err());
+        // A late READY for request 1 must not override request 2's BUSY.
+        assert!(!pipe.reserve(&mut stdin, wait).unwrap());
+        assert!(pipe.reserve(&mut stdin, wait).unwrap());
+        assert_eq!(
+            stdin,
+            b"PREPARE_UPDATE 1\nPREPARE_UPDATE 2\nPREPARE_UPDATE 3\n"
+        );
+    }
+
+    #[test]
+    fn no_shutdown_for_malformed_or_incomplete_update_replies() {
+        for bad in [
+            "",
+            "SIGNAL_LEDGER_UPDATE=1:READY",
+            "SIGNAL_LEDGER_UPDATE=1:READY!\n",
+            "SIGNAL_LEDGER_UPDATE=15:READY\n",
+            "SIGNAL_LEDGER_UPDATE=1:BUSY\n",
+        ] {
+            let mut pipe = UpdateControl::new(bad.as_bytes());
+            assert!(!matches!(
+                pipe.reserve(&mut Vec::new(), Duration::from_secs(1)),
+                Ok(true)
+            ));
+        }
+    }
+
     #[test]
     fn only_child_loopback_origin_is_accepted() {
         assert_eq!(ready_port("SIGNAL_LEDGER_READY=35482\r\n"), Some(35482));

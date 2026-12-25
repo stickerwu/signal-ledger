@@ -1,21 +1,20 @@
 /* Refinements to the existing EasyUI workspace: readable operational metadata. */
 :root{--text-muted:#686c78}
-.hero p,.workspace-topbar>div:first-child,.connection,.nav-status,
+.hero p,
 .channel-card-meta,.channel-overview-pages,.channel-rule>span:last-child,
 .focus-context .visible-range,.focus-context .annotation-toggle,
 .focus-heading .overview-legend>span,.focused-panel .timeline-footnote,
 .focus-navigation .timeline-navigator>span,.focus-navigation .timeline-navigator small,
 .changes-panel .section-bar span,.overview-changes th,.overview-changes small,
 .bank-pill,.sync-label,.bank-message{color:#626674}
-.workspace-topbar>div:first-child,.connection,.nav-status,.workspace-label small,
+
 .channel-card-models,.channel-card-meta,.channel-card-summary small,.model-count,
 .focus-context .visible-range,.focus-context .annotation-toggle,
 .focus-heading .overview-legend>span,.focused-panel .timeline-footnote,
 .focus-navigation .text-button,.focus-navigation .timeline-navigator>span,
 .focus-navigation .timeline-navigator small,.changes-panel .section-bar span,
 .overview-changes th,.overview-changes small,.bank-pill,.sync-label,.bank-message{font-size:12px;line-height:1.6}
-.workspace-label b,.sidebar-nav button,.overview-changes td,.overview-changes .model-tag{font-size:13px}
-.app-brand small,.sidebar-note,.sidebar-note b,.sidebar-note p,.nav-section-label{font-size:11px;color:#686c78}
+.overview-changes td,.overview-changes .model-tag{font-size:13px}
 .channel-card-meta{flex-wrap:wrap}.bank-pill{flex-wrap:wrap}.bank-message{overflow-wrap:anywhere}
 .overview-period button,.text-button{color:#626674}
 .result-row .column-label,.result-row small,.row-run-status,.result-actions .text-button,
@@ -34,7 +33,6 @@
 .range-candidate .icon{flex:none}.range-candidate>b{font-size:13px;font-weight:500;color:#626674}
 .range-result-time{grid-column:1/-1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .range-chart-hint{font-size:12px;color:#626674;margin:16px 0 8px}
-@media(max-width:1000px){.sidebar-nav button{font-size:0}}
 @media(max-width:760px){
  .timeline-range-results:not(:empty){display:block;margin-bottom:10px}
  .timeline-range-results h3{font-size:13px;color:#454956;margin:4px 0 0;font-weight:600;line-height:1.6}

@@ -1,6 +1,6 @@
 {
   "name": "signal-ledger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "build": "node ui/build.mjs",
-    "test": "node --test tests/selection.test.mjs tests/timeline.test.mjs tests/brush.test.mjs && node tests/ui_regression.cjs && node tests/modal_regression.cjs && node tests/temporary_regression.cjs && node tests/providers_regression.cjs",
+    "test": "node --test tests/selection.test.mjs tests/timeline.test.mjs tests/brush.test.mjs && node tests/ui_regression.cjs && node tests/modal_regression.cjs && node tests/temporary_regression.cjs && node tests/providers_regression.cjs && node tests/app_update_regression.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -78,7 +78,12 @@ def serve_desktop(server):
     worker.start()
     try:
         print('SIGNAL_LEDGER_READY='+str(server.server_port),flush=True)
-        sys.stdin.buffer.readline(4096)
+        while line:=sys.stdin.buffer.readline(4096):
+            command,_,request_id=line.strip().partition(b' ')
+            if command!=b'PREPARE_UPDATE':break
+            if not request_id.isdigit() or len(request_id)>20:continue
+            state='READY' if server.engine.prepare_update() else 'BUSY'
+            print('SIGNAL_LEDGER_UPDATE='+request_id.decode('ascii')+':'+state,flush=True)
     finally:
         server.engine.stop_event.set()
         server.shutdown()

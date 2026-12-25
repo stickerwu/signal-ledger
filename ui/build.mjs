@@ -8,5 +8,5 @@ execFileSync(process.execPath,['node_modules/@tailwindcss/cli/dist/index.mjs','-
 // Serve one ordered stylesheet so critical layout rules arrive together.
 const styles=['assets/easyui','style','redesign','assets/focus-timeline','assets/observation-readability',
  'assets/modal','assets/plan-workflow','assets/compare-header','assets/comparison-cards',
- 'assets/compare-brush','assets/compare-changes','assets/comparison','assets/compare-matches','assets/providers'];
+ 'assets/compare-brush','assets/compare-changes','assets/comparison','assets/compare-matches','assets/providers','assets/app-update'];
 writeFileSync('web/assets/dashboard.css',styles.map(name=>readFileSync('web/'+name+'.css','utf8').replaceAll('\r\n','\n').trimEnd()).join('\n')+'\n');

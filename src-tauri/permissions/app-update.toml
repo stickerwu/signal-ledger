@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-dashboard-updates"
+description = "Manage Signal Ledger updates on the local desktop dashboard."
+commands.allow = ["app_update_status", "app_update_settings", "app_update_check", "app_update_install"]

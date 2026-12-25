@@ -59,6 +59,14 @@ WSL2 中的 `127.0.0.1` 通常指向当前 Linux 环境。如果 Magpie 在 Wind
 
 </details>
 
+## 桌面应用更新
+
+从 0.1.1 起，在「系统设置 → 关于与更新」可启用每日检查、立即检查，或切换到 GitHub、Gitee。默认「自动」优先访问 GitHub，连接失败时尝试 Gitee。更新源偏好即时保存，与指纹库的更新开关独立。
+
+有新版本时点击顶栏的「更新」，查看版本说明并确认安装。桌面端验证安装包签名和版本，检测队列空闲后才会开始安装。0.1.0 需先手动安装一次新版。Linux 便携包和网页版仍需手动升级。
+
+维护者只需向 GitHub 推送稳定版标签，工作流就会构建五个平台目标、校验两站附件并更新本页下载链接。详见[发布流程与故障恢复](docs/release.md)。
+
 ## 数据与指纹库
 
 - **本机存储。** 桌面端使用系统应用数据目录下的 `io.github.stickerwu.signalledger`，网页版使用项目的 `data/`。Windows 位于 `%APPDATA%`，macOS 位于 `~/Library/Application Support`，Linux 位于 `$XDG_DATA_HOME`（通常为 `~/.local/share`）。

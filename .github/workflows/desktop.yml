@@ -8,9 +8,27 @@ permissions:
   contents: read
 concurrency:
   group: desktop-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      publish: ${{ steps.meta.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: meta
+        run: python3 scripts/release_index.py metadata
+      - name: Only release a commit reachable from main
+        if: steps.meta.outputs.publish == 'true'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: python3 scripts/release_index.py check
   package:
+    needs: version
     name: ${{ matrix.label }}
     timeout-minutes: 50
     strategy:
@@ -26,6 +44,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
       CARGO_TERM_COLOR: always
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +56,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Apply the version to the build workspace only
+        run: python scripts/release_pack.py version "$TAG"
+        shell: bash
       - name: Linux WebKit and GTK
         if: runner.os == 'Linux'
         run: |
@@ -70,6 +92,7 @@ jobs:
           "$app/Contents/MacOS/signal-ledger" --smoke-test
           mkdir -p dist
           ditto -c -k --sequesterRsrc --keepParent "$app" dist/Signal-Ledger-${{ matrix.label }}.zip
+          COPYFILE_DISABLE=1 tar -czf dist/Signal-Ledger-${{ matrix.label }}.app.tar.gz -C src-tauri/target/release/bundle/macos 'Signal Ledger.app'
       - name: Validate Debian package and prepare the WSLg archive
         if: runner.os == 'Linux'
         run: |
@@ -85,3 +108,74 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 30
+
+  check-packages:
+    needs: [version, package]
+    if: needs.version.outputs.publish != 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Signal-Ledger-*
+          path: packages
+      - name: Rehearse packaging without publishing or loading release secrets
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: python3 scripts/release_pack.py collect "$TAG" packages dist --updater
+
+  publish:
+    needs: [version, package]
+    if: needs.version.outputs.publish == 'true' && github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'stickerwu/signal-ledger'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    concurrency:
+      group: desktop-stable-release
+      cancel-in-progress: false
+    environment: desktop-release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Signal-Ledger-*
+          path: packages
+      - name: Verify platform packages and prepare release tools
+        run: |
+          python3 scripts/release_pack.py collect "$TAG" packages dist --updater
+          sudo apt-get update
+          sudo apt-get install -y minisign
+          npm ci --ignore-scripts
+      - name: Sign and verify the release before publication
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          python3 scripts/release_feed.py "$TAG" dist feeds
+          cp docs/release-notes.md notes.md
+          printf '\n[构建记录](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> notes.md
+      - name: Mirror the verified tag without rewriting Gitee history
+        env:
+          GITEE_ACCESS_TOKEN: ${{ secrets.GITEE_ACCESS_TOKEN }}
+        run: python3 scripts/release_index.py mirror-tag
+      - name: Publish and verify matching GitHub assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_github.py "$TAG" "$GITHUB_SHA" dist notes.md
+      - name: Publish and verify the same bytes on Gitee
+        env:
+          GITEE_ACCESS_TOKEN: ${{ secrets.GITEE_ACCESS_TOKEN }}
+        run: python3 scripts/release_gitee.py "$TAG" "$GITHUB_SHA" dist notes.md
+      - name: Advance both download tables and update feeds together
+        env:
+          GITEE_ACCESS_TOKEN: ${{ secrets.GITEE_ACCESS_TOKEN }}
+        run: python3 scripts/release_index.py index

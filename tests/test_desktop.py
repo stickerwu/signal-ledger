@@ -90,7 +90,7 @@ class DesktopTests(unittest.TestCase):
         html = self.call('/')
         self.token = re.search(b'name="monitor-token" content="([^"]+)"', html)[1].decode()
 
-    def call(self, path, body=None):
+    def call(self, path, body=None, expected=None):
         conn = http.client.HTTPConnection('127.0.0.1',self.port,timeout=4)
         try:
             headers = {'Content-Type':'application/json'}
@@ -99,7 +99,7 @@ class DesktopTests(unittest.TestCase):
             conn.request('GET' if body is None else 'POST', path,
                          body=None if body is None else json.dumps(body), headers=headers)
             response = conn.getresponse()
-            self.assertEqual(response.status, 200 if path!='/api/run' else 202)
+            self.assertEqual(response.status, expected or (200 if path!='/api/run' else 202))
             return response.read() if path=='/' else json.load(response)
         finally:
             conn.close()
@@ -113,6 +113,24 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(self.proc.wait(timeout=6), 0)
         self.assertEqual(self.proc.stdout.read(), b'')
         self.assertFalse((self.data/'runtime.json').exists())
+
+    def prepare_update(self, number):
+        self.proc.stdin.write(f'PREPARE_UPDATE {number}\n'.encode())
+        self.proc.stdin.flush()
+        replies = queue.Queue()
+        threading.Thread(target=lambda: replies.put(self.proc.stdout.readline()), daemon=True).start()
+        return replies.get(timeout=4).strip()
+
+    def test_preparing_update_blocks_all_new_probes_without_editing_the_plan(self):
+        self.start()
+        key='magpie:oneapi-res::gpt-6-astra'
+        self.call('/api/automation',{'target_ids':[key]})
+        self.assertEqual(self.prepare_update(952), b'SIGNAL_LEDGER_UPDATE=952:READY')
+        self.call('/api/run',{'target_id':key},expected=409)
+        self.call('/api/run',{'target_id':'temporary','target_ids':[key]},expected=409)
+        self.assertFalse(self.call('/api/state')['settings']['auto_enabled'])
+        self.stop()
+        self.assertEqual(self.gateway.calls,0)
 
     def test_no_desktop_defaults_or_duplicate_workers_and_explicit_plan_persists(self):
         self.start()
@@ -143,6 +161,8 @@ class DesktopTests(unittest.TestCase):
         self.assertTrue(self.gateway.in_flight.wait(12))
         run = self.call('/api/state')['targets'][0]['active_run']
         self.assertEqual(run['source'],'automatic')
+        self.assertEqual(self.prepare_update(2), b'SIGNAL_LEDGER_UPDATE=2:BUSY')
+        self.assertEqual(self.call('/api/state')['targets'][0]['active_run']['id'],run['id'])
         self.stop()
         self.start()
         self.assertTrue(self.call('/api/state')['targets'][0]['auto_scheduled'])

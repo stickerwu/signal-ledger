@@ -134,8 +134,10 @@ function renderBankSources(){
  $('bank-check').disabled=list.every(([,b])=>b.update?.state==='checking');
  $('bank-check').textContent=$('bank-check').disabled?'检查中…':'检查更新';
  $('bank-check').title=list.map(([id,b])=>line(id,b)).join(' / ');
- $('bank-message').textContent=notices.map(([id,b])=>line(id,b)).join(' / ');
- $('bank-message').classList.toggle('update-error',notices.some(([,b])=>b.update?.state==='error'));
+ const errors=notices.filter(([,b])=>b.update?.state==='error');
+ $('bank-notice').textContent=errors.length?errors.map(([id])=>bankName(id)).join('、')+' 指纹库更新失败，继续使用当前版本。':'正在检查指纹库更新…';
+ $('bank-message').title=notices.map(([id,b])=>line(id,b)).join(' / ');
+ $('bank-message').classList.toggle('update-error',!!errors.length);
  $('bank-message').classList.toggle('hidden',!notices.length);
  for(const [id,b] of list){
   const checking=b.update?.state==='checking';
@@ -338,7 +340,7 @@ function laneCaption(d,multi){
  const attrs=last?'data-action="open-probe" data-id="'+escapeHtml(t.id)+'" data-run="'+escapeHtml(last.id)+'"':'disabled';
  const laneTitle=escapeHtml('查看 '+t.provider_name+' · '+t.model+' 的逐次匹配');
  const toggle='<button type="button" class="lane-matches" aria-label="'+laneTitle+'" title="'+laneTitle+'" aria-expanded="false" aria-controls="match-panel" data-action="matches-lane" data-lane="'+escapeHtml(t.id)+'">'+icon('chevron-down')+'</button>';
- return '<div class="lane-caption"><button type="button" class="lane-label" '+attrs+' title="'+tip+'" aria-label="'+tip+'">'+icon('layers')+'<span><strong>'+name+'</strong>'+title+'<small>'+(last?'最近：':'')+escapeHtml(label)+'</small></span></button>'+toggle+'</div>';
+ return '<div class="lane-caption"><button type="button" class="lane-label" '+attrs+' title="'+tip+'" aria-label="'+tip+'">'+icon('layers')+'<span><strong>'+name+'</strong>'+title+'<small>'+escapeHtml(label)+'</small></span></button>'+toggle+'</div>';
 }
 function drawOverview(lanes,min,max){
  const chart=$('overview-chart'),ruler=$('timeline-ruler');
@@ -351,7 +353,7 @@ function drawOverview(lanes,min,max){
   ruler.innerHTML='';$('overview-legend').innerHTML='';return;
  }
  const width=chart.clientWidth||1140;
- const compact=width<680,labelWidth=compact?0:Math.min(260,Math.max(188,Math.round(width*.19)));
+ const compact=width<680,labelWidth=compact?0:Math.min(230,Math.max(205,Math.round(width*.19)));
  const plot=width-labelWidth,count=Math.min(160,Math.max(12,Math.floor(plot/(compact?14:11))));
  chart.classList.toggle('is-compact',compact);
  const multi=new Set(overviewCache.map(d=>d.target.model)).size>1;
@@ -391,6 +393,7 @@ function openTimelineCluster(index){
 function renderEvents(){
  const events=state.events.filter(e=>$('show-archived').checked||state.targets.some(t=>t.id===e.target_id&&t.enabled));
  $('event-count').textContent=events.length;
+ $('event-count').hidden=!events.length;
  $('events-list').innerHTML=events.slice(0,12).map(e=>{const t=state.targets.find(t=>t.id===e.target_id);return `<div class="event ${escapeHtml(e.kind)}"><span class="event-icon">${icon(e.kind==='recovery'?'check':'circle-alert')}</span><div><b>${escapeHtml(e.message)}</b><p>${escapeHtml(t?.provider_name||'')} · ${e.kind==='recovery'?'新的有效观测恢复一致。':'连续两轮疑似不一致，建议核查上游路由。'}</p></div><button class="text-button" data-action="history" data-id="${escapeHtml(e.target_id)}">查看历史 ↗</button><time title="${when(e.created_at)}">${relative(e.created_at)}</time></div>`;}).join('')||'<div class="empty small-empty">当前线路暂无持续异常。每次候选切换可在“变化历史”中查看；旧线路事件随历史目标一同保留。</div>';
 }
 function openDialog(id){const dialog=$(id),body=dialog.querySelector('.dialog-body');if(body)body.scrollTop=0;dialog.showModal();}
@@ -510,7 +513,7 @@ function setSettingsTab(name,focus=false){
  for(const tab of tabs){const active=tab.dataset.settingsTab===selected;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;if(active&&focus)tab.focus();}
  for(const panel of document.querySelectorAll('[data-settings-panel]'))panel.hidden=panel.dataset.settingsPanel!==selected;
  $('settings-tabs').dataset.active=selected;$('settings-body').scrollTop=0;
- $('settings-save-hint').textContent=selected==='banks'?'自动更新开关需保存':'修改后保存生效';
+ $('settings-save-hint').textContent=selected==='banks'?'自动更新开关需保存':selected==='about'&&!$('app-update-panel').hidden?'应用更新偏好即时保存':'修改后保存生效';
  if(selected==='channels')updateChannelInheritance();
 }
 function openSettings(provider=null){
@@ -604,6 +607,7 @@ document.addEventListener('click',async event=>{const button=event.target.closes
  if(action==='reload')location.reload();
  if(action==='overview'||action==='automation'||action==='events'){activateView(action);if(action==='events')$('events-section').scrollIntoView({behavior:'smooth'});}
  if(action==='settings'&&state)openSettings();
+ if(action==='bank-details'&&state){openSettings();setSettingsTab('banks',true);}
  if(action==='providers'||action==='provider-add'){
   if($('temporary-dialog').open)$('temporary-dialog').close();
   await LedgerProviders.open(action==='provider-add');return;
@@ -779,7 +783,7 @@ function refreshTimes(now=Date.now()){$('clock').textContent=new Date(now).toLoc
 setInterval(refreshTimes,1000);
 function activateView(view){
  $('overview-view').hidden=view==='automation';$('automation-view').hidden=view!=='automation';
- $('current-page-label').textContent=view==='automation'?'自动检测':'模型观测';
+ $('current-page-label').textContent=view==='automation'?'自动检测':view==='events'?'异常与恢复':'模型观测';
  document.querySelectorAll('.sidebar-nav [data-action]').forEach(b=>{b.classList.toggle('selected',b.dataset.action===view);if(b.dataset.action===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  if(view==='overview')scheduleTimelinePaint();
  window.scrollTo({top:0,behavior:'instant'});

@@ -16,6 +16,16 @@ class Engine:
         self.updaters={}
         self.pool=concurrent.futures.ThreadPoolExecutor(max_workers=MAX_PARALLEL_TARGETS,thread_name_prefix='probe')
         self.stop_event=threading.Event();self.lock=threading.RLock();self.futures={};self.pending=collections.deque();self.thread=None
+        self._update_until=0
+    def prepare_update(self):
+        # Reserve an idle scheduler until the desktop host closes stdin. A lost
+        # reply must not leave a running dashboard paused indefinitely.
+        with self.lock:
+            if self.futures or self.pending or self.stop_event.is_set():return False
+            self._update_until=time.monotonic()+10
+            return True
+    def updating(self):
+        return time.monotonic()<self._update_until
     def set_settings(self,values):
         with self.lock:
             if 'bank_auto' in values:values={**values,'bank_auto':{**self.store.settings()['bank_auto'],**values['bank_auto']}}
@@ -48,6 +58,7 @@ class Engine:
     def start(self,target_id,source='manual'):
         with self.lock:
             if self.stop_event.is_set():raise ValueError('本机服务正在停止')
+            if self.updating():raise ValueError('正在准备应用更新')
             target=self.store.get_target(target_id)
             if not target['enabled'] and source!='temporary':raise ValueError('此目标已暂停，请先启用')
             if source=='automatic' and not self.schedule(target,self.store.settings())[1]:
@@ -117,7 +128,7 @@ class Engine:
 
     def tick(self,now=None):
         with self.lock:
-            if self.stop_event.is_set():return
+            if self.stop_event.is_set() or self.updating():return
             if hasattr(self.adapter,'sync_targets'):self.adapter.sync_targets(self.store)
             settings=self.store.settings()
             if not settings['auto_enabled']:return

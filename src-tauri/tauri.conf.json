@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Signal Ledger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "io.github.stickerwu.signalledger",
   "build": {
     "beforeDevCommand": "npm run desktop:prepare",
@@ -14,23 +14,46 @@
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDcwQjJDN0I0MzA0MzMwRjgKUldUNE1FTXd0TWV5Y0hxbnFxVC96VmhkWkU2cWYwajErU3ErQUNodWFPRTdxd05VQS91U3dJR1QK",
+      "endpoints": [],
+      "requireSignedVersion": true
+    }
+  },
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
-    "resources": ["notices/*"],
-    "shortDescription": "Local model fingerprint comparison and monitoring",
-    "externalBin": ["binaries/ledger-service", "binaries/ledger-node"],
-    "icon": [
-      "icons/icon.png", "icons/256x256.png", "icons/128x128.png", "icons/128x128@2x.png",
-      "icons/64x64.png", "icons/32x32.png", "icons/icon.icns", "icons/icon.ico"
+    "resources": [
+      "notices/*"
     ],
-    "macOS": { "minimumSystemVersion": "13.5" },
+    "shortDescription": "Local model fingerprint comparison and monitoring",
+    "externalBin": [
+      "binaries/ledger-service",
+      "binaries/ledger-node"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/256x256.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/64x64.png",
+      "icons/32x32.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.5"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
         "uninstallerIcon": "icons/icon.ico",
-        "languages": ["SimpChinese", "English"],
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
         "displayLanguageSelector": true
       }
     }

@@ -32,6 +32,18 @@ class EngineTests(unittest.TestCase):
         run=self.engine.start(self.target['id'])
         until(lambda:self.store.run_detail(run['id'])['finished_at'])
         self.assertEqual(self.store.run_detail(run['id'])['state'],'complete')
+    def test_unclaimed_update_expires_and_scheduling_resumes(self):
+        from unittest.mock import patch
+        self.engine.set_settings({'auto_enabled':True})
+        with patch('monitor.engine.time.monotonic',return_value=100):
+            self.assertTrue(self.engine.prepare_update())
+            self.engine.tick()
+            self.assertFalse(self.engine.futures)
+            with self.assertRaises(ValueError):self.engine.start(self.target['id'])
+        with patch('monitor.engine.time.monotonic',return_value=111):
+            self.engine.tick()
+        until(lambda:self.adapter.calls==3)
+
     def test_target_auto_selection_does_not_block_manual_and_cancels_queued_auto(self):
         self.engine.set_settings({'parallel_targets':1})
         self.adapter.gate.clear()

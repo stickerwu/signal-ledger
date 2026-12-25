@@ -118,6 +118,7 @@ class Handler(BaseHTTPRequestHandler):
                 key=body.get('target_id')
                 started=[];skipped=[]
                 with engine.lock:
+                    if engine.updating():return self._send(409,{'error':'正在准备应用更新，请稍后再试'})
                     if key=='temporary':
                         ids=body.get('target_ids')
                         if (not isinstance(ids,list) or not ids or len(ids)>TEMPORARY_MAX_TARGETS or

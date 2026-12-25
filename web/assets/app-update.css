@@ -1,0 +1,45 @@
+/* Independent of the fingerprint bank controls and the settings form. */
+#app-update-trigger[hidden],#app-update-panel[hidden],#app-update-panel [hidden]{display:none}
+#app-update-trigger{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:26px;padding:3px 10px;border:1px solid #d3d2ff;border-radius:99px;background:#f0efff;color:#4945ce;font-size:12px;line-height:1.5;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#app-update-trigger:before{content:'';width:12px;height:12px;background:currentColor;clip-path:polygon(0 46%,50% 0,100% 46%,91% 56%,57% 25%,57% 100%,43% 100%,43% 25%,9% 56%)}
+#app-update-trigger:hover{background:#e6e5ff;border-color:#c0beff}
+#app-update-panel{margin-bottom:22px;color:#303541;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.app-update-heading,.app-update-row,.app-update-actions,.app-update-options label,.app-update-sources{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.app-update-heading,.app-update-row{justify-content:space-between;gap:10px 16px}
+.app-update-heading{margin:0 0 10px;gap:3px 16px}
+.app-update-heading h3{margin:0;color:#303541;font-size:16px;font-weight:600;line-height:1.6}
+#app-update-version,#app-update-last,#app-update-hint{font-size:12px;font-weight:400;color:#626674;font-variant-numeric:tabular-nums}
+#app-update-version{margin-left:5px}
+.app-update-box{padding:14px 16px;border-radius:10px;border:1px solid #e0e3eb;background:#fcfcfd}
+.app-update-status{flex:1 1 220px;min-width:0}
+#app-update-message{font-weight:500}
+#app-update-panel[data-state=current] #app-update-message{color:#157454}
+#app-update-panel[data-state=available] #app-update-message{color:#4843c5}
+#app-update-panel[data-state=error] #app-update-message{color:#b1353c}
+#app-update-progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:var(--accent,#504de7)}
+#app-update-panel .button{min-height:32px;padding:6px 12px;font-size:12px;line-height:1.5;border-radius:7px}
+#app-update-install,#app-update-confirm{background:var(--accent,#504de7);color:#fff;border-color:var(--accent,#504de7)}
+#app-update-install:enabled:hover,#app-update-confirm:enabled:hover{filter:brightness(.92)}
+#app-update-release{margin-top:6px;font-size:12px;color:#515765}
+#app-update-release summary{width:fit-content;color:#4843c5;cursor:pointer;padding:4px 0}
+#app-update-notes{margin:2px 0 0;white-space:pre-line}
+#app-update-guard{margin:8px 0 0;font-size:12px;color:#86510e}
+#app-update-confirmation{margin-top:10px;padding:10px 12px;background:#f0f0ff;border-radius:8px}
+#app-update-question{margin:0;flex:1 1 210px}
+.app-update-options{margin-top:13px;border-top:1px solid #e6e8ef;padding-top:12px}
+.app-update-options label{cursor:pointer;gap:7px}
+#app-update-auto{width:16px;height:16px;margin:0;accent-color:var(--accent,#504de7)}
+.app-update-sources{gap:3px;flex-wrap:nowrap}
+.app-update-sources span{margin-right:6px;white-space:nowrap}
+.app-update-sources button{font-size:12px;line-height:1.5;padding:5px 10px;border-radius:6px;background:transparent;border:1px solid transparent;color:#515765}
+.app-update-sources button:enabled:hover{background:#f0f1f5}
+.app-update-sources button[aria-pressed=true]{background:#edecff;border-color:#d7d6ff;color:#433ec8;font-weight:600}
+#app-update-hint{display:block;margin-top:7px}
+@media(max-width:600px){
+ .app-update-box{padding:12px}
+ .app-update-status{flex-basis:100%}
+ #app-update-panel .button,.app-update-sources button{min-height:36px}
+ .app-update-sources{flex-wrap:wrap}
+ .app-update-sources button{padding-inline:7px}
+ #app-update-trigger{padding-inline:7px}
+}
