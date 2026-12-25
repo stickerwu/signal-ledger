@@ -170,11 +170,15 @@ fn restore<R: tauri::Runtime>(
     Ok(update)
 }
 
-fn gitee_attachment(url: &Url) -> bool {
+fn gitee_attachment(url: &Url, filename: &str) -> bool {
     url.as_str()
         .strip_prefix("https://gitee.com/stickerwu/signal-ledger/attach_files/")
-        .and_then(|p| p.strip_suffix("/download"))
-        .is_some_and(|id| !id.is_empty() && id.bytes().all(|c| c.is_ascii_digit()))
+        .and_then(|p| p.split_once("/download"))
+        .is_some_and(|(id, tail)| {
+            !id.is_empty()
+                && id.bytes().all(|c| c.is_ascii_digit())
+                && (tail.is_empty() || tail.strip_prefix('/') == Some(filename))
+        })
 }
 
 fn accepts_redirect(asset: Option<Source>, previous: &[Url], next: &Url) -> bool {
@@ -183,13 +187,29 @@ fn accepts_redirect(asset: Option<Source>, previous: &[Url], next: &Url) -> bool
     };
     let Some(source) = asset else {
         // The manifest may move to the raw host, never another repository or branch.
+        const RAW: &str =
+            "https://raw.giteeusercontent.com/stickerwu/signal-ledger/raw/main/updates/gitee.json";
+        // Gitee may add one short-lived signature. Keep the request URL intact;
+        // never send this query to another host, repository or manifest.
+        let Some(suffix) = next.as_str().strip_prefix(RAW) else {
+            return false;
+        };
+        let signed = suffix.starts_with("?signature=")
+            && suffix.len() <= 4096
+            && !suffix.contains(['&', '#'])
+            && next.query_pairs().next().is_some_and(|(_, value)| {
+                !value.is_empty()
+                    && value.bytes().all(|b| {
+                        b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'=')
+                    })
+            });
         return hops.is_empty()
             && Source::Gitee.endpoint() == Ok(origin.as_str())
-            && next.as_str() == "https://raw.giteeusercontent.com/stickerwu/signal-ledger/raw/main/updates/gitee.json";
+            && (suffix.is_empty() || signed);
     };
     // restore() has already pinned the exact initial Release asset, including
     // version and architecture. Keep that source throughout the redirect chain.
-    let Some((version, _)) = origin
+    let Some((version, filename)) = origin
         .path()
         .strip_prefix("/stickerwu/signal-ledger/releases/download/v")
         .and_then(|path| path.split_once('/'))
@@ -205,8 +225,13 @@ fn accepts_redirect(asset: Option<Source>, previous: &[Url], next: &Url) -> bool
         return false;
     }
     match hops {
-        [] => source.accepts_cdn(next) || (source == Source::Gitee && gitee_attachment(next)),
-        [via] => source == Source::Gitee && gitee_attachment(via) && source.accepts_cdn(next),
+        [] => {
+            source.accepts_cdn(next)
+                || (source == Source::Gitee && gitee_attachment(next, filename))
+        }
+        [via] => {
+            source == Source::Gitee && gitee_attachment(via, filename) && source.accepts_cdn(next)
+        }
         _ => false,
     }
 }
@@ -782,6 +807,25 @@ mod tests {
         .unwrap();
         let chain = std::slice::from_ref(&source);
         assert!(accepts_redirect(None, chain, &raw));
+        let signed = raw.join("?signature=example.A_b-c=").unwrap();
+        assert!(accepts_redirect(None, chain, &signed));
+        assert!(accepts_redirect(
+            None,
+            chain,
+            &raw.join("?signature=example.A_b-c%3D").unwrap()
+        ));
+        for invalid in [
+            "?signature=", "?signature=a&external=1", "?signature=a&signature=b",
+            "?signature=a#fragment", "?signature=a%26b", "github.json?signature=a",
+            "https://raw.giteeusercontent.com.invalid/stickerwu/signal-ledger/raw/main/updates/gitee.json?signature=a",
+        ] {
+            assert!(!accepts_redirect(None, chain, &raw.join(invalid).unwrap()));
+        }
+        assert!(!accepts_redirect(
+            None,
+            &[source.clone(), raw.clone()],
+            &signed
+        ));
         assert!(!accepts_redirect(
             None,
             chain,
@@ -812,6 +856,10 @@ mod tests {
         let source = Some(Source::Gitee);
         assert!(accepts_redirect(source, chain, &cdn));
         assert!(accepts_redirect(source, chain, &attachment));
+        let filename = release.path().rsplit('/').next().unwrap();
+        let named = Url::parse(&format!("{attachment}/{filename}")).unwrap();
+        assert!(accepts_redirect(source, chain, &named));
+        assert!(accepts_redirect(source, &[release.clone(), named], &cdn));
         assert!(accepts_redirect(
             source,
             &[release.clone(), attachment.clone()],
@@ -819,6 +867,9 @@ mod tests {
         ));
         assert!(!accepts_redirect(Some(Source::Github), chain, &attachment));
         for invalid in [
+            format!("{attachment}/{filename}.other"),
+            format!("{attachment}/{filename}?extra=1"),
+            format!("{attachment}/other/{filename}"),
             attachment.as_str().replace("891", ""),
             attachment.as_str().replace("891", "a1"),
             attachment.as_str().replace("stickerwu", "other"),
