@@ -16,7 +16,7 @@ declare global {
       refresh: () => Promise<void>
       toast: (message: string, error?: boolean) => void
       getTimeline: () => any
-      selectTimeline: (provider: string) => void
+      selectTimeline: (provider: string, target?: string) => void
       colorFor: (name: string) => string
       filterResults: (value: string) => void
     }

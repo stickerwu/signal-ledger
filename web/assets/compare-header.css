@@ -43,18 +43,18 @@
 #bank-message.update-error{color:#82450e;background:#fff3e4}
 #bank-message button{color:inherit;white-space:nowrap;font-weight:600;padding:3px 0}
 #bank-message button:hover{text-decoration:underline}
-.compare-hero.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-flow:row nowrap;margin:0;padding:18px 0}
+.compare-hero.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-flow:row nowrap;margin:0;padding:18px 0 14px}
 .compare-heading{min-width:0}
 .compare-heading>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 13px}
-.compare-heading h1{font-weight:680;font-size:25px;line-height:1.35;white-space:nowrap;color:#161720;letter-spacing:-.02em}
-#hero-model{display:flex;align-items:center;gap:13px;min-width:0;color:#4c5061;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+.compare-heading h1{font-weight:650;font-size:22px;line-height:1.35;white-space:nowrap;color:#161720;letter-spacing:-.02em}
+#hero-model{display:flex;align-items:center;gap:13px;min-width:0;color:#4c5061;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 #hero-model:empty,.compare-hero #plan-cost:empty{display:none}
 #hero-model::before{content:"";width:1px;height:.9em;background:#c3c5ce;flex:none}
 .compare-hero #plan-description{margin:5px 0 0;color:#626676;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .compare-hero .hero-actions{flex:none;gap:7px 9px;display:grid;grid-template-columns:auto auto auto;margin:0}
-.compare-hero .hero-actions .button{min-height:35px;padding:7px 13px;gap:7px;border-radius:8px;font-size:13px;color:#292c3a;border-color:#d9dbe4}
+.compare-hero .hero-actions .button{min-height:34px;padding:6px 12px;gap:6px;border-radius:6px;box-shadow:none;font-size:13px;color:#292c3a;border-color:#d9dbe4}
 .compare-hero .hero-actions .icon{width:15px;height:15px}
-.compare-hero .hero-actions #run-all{background:linear-gradient(180deg,#665cf9,#5045db);color:white;border-color:#5249d9;min-width:121px;font-weight:600;box-shadow:inset 0 1px 0 #ffffff26,0 3px 6px #3933bf24}
+.compare-hero .hero-actions #run-all{background:var(--accent);color:white;border-color:var(--accent);min-width:116px;font-weight:550;box-shadow:none}
 .compare-hero .hero-actions #run-all:disabled{opacity:.74}
 .compare-hero #run-all:enabled:hover{background:#413cc9}
 .compare-hero #plan-cost{grid-column:1/-1;justify-self:end;color:#626676;font-size:12px;text-align:right}

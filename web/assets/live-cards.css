@@ -1,55 +1,43 @@
-/* BeUI buttons contain a single channel-body grid; allow the content to wrap. */
-.compare-grid .channel-card.be-button {
-  display: block;
-  height: auto;
-  min-width: 0;
-  width: 100%;
-  white-space: normal;
-  text-align: left;
-  --beui-foreground: var(--compare-ink);
-}
-.compare-grid .channel-card.be-button.is-selected {
-  border-color: #8278fa !important;
-  background: linear-gradient(120deg,#fff 45%,#f6f6ff) !important;
-  box-shadow: 0 0 0 2px #6c63ff17,0 5px 15px #3027840a;
-}
-.compare-grid .channel-card.is-selected .compare-name svg { color: var(--accent) }
-.compare-grid .channel-card .channel-body { width: 100%; min-width: 0 }
-.compare-grid .compare-result > span { min-width: 0; overflow-wrap: anywhere }
-.compare-grid .compare-badge { justify-self: end }
-.channel-speed, .channel-speed>span, .speed-options, .speed-options>div, .speed-fields span { display:flex;align-items:center }
-.channel-speed { grid-column:1/-1;gap:4px 12px;border-top:1px solid #eaecf5;padding-top:9px;justify-content:space-between;flex-wrap:wrap;color:#5c6481;font:12px/1.45 'Segoe UI',system-ui,sans-serif }
-.channel-speed>span { gap:4px;white-space:nowrap }
-.channel-speed b { font-size:13px;font-weight:600;color:#20253b;font-variant-numeric:tabular-nums }
-.channel-speed svg { stroke-width:1.8;color:#736db7 }
-.channel-card[data-signal=running] .channel-speed b { color:#4f46dc }
-.compare-channels { margin-bottom:8px }
-.speed-compare .speed-toggle { display:flex;margin:5px 0 4px auto;gap:5px;min-height:30px;border-radius:8px;font-size:13px;--beui-muted-foreground:#514ac5 }
-.speed-toggle[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
-#speed-comparison { background:#fff;border:1px solid var(--divider);border-radius:14px;padding:15px 18px;margin-bottom:16px;box-shadow:var(--surface-shadow) }
-.speed-options { justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:#59617a }
-.speed-options>div { padding:3px;background:#f1f2fa;border-radius:9px }
-.speed-options .be-button { min-height:29px;font-size:12px;border-radius:7px }
-.speed-options .be-button[aria-pressed=true] { background:white;color:var(--accent);box-shadow:0 1px 4px #23215917 }
-.speed-list { font-variant-numeric:tabular-nums;margin-top:12px }
-.speed-fields { display:grid;grid-template-columns:minmax(0,1.55fr) 1fr 1fr 1fr;align-items:center;gap:8px;padding:9px 10px;font-size:13px;color:#393e56;overflow-wrap:anywhere }
-.speed-fields:first-child { background:#f6f7fc;border-radius:8px;color:#545b78;font-size:12px }
-.speed-fields+.speed-fields:not(:nth-child(2)) { border-top:1px solid #eceef6 }
-.speed-fields span { gap:4px }
-.speed-fields span:nth-last-child(-n+2) { justify-content:flex-end;text-align:right }
-.speed-fields .sorted { color:#4638c9;font-weight:600 }
-.speed-fields strong { font-weight:600;color:#24273d }
+.channel-toolbar,.channel-views,.speed-options,.speed-fields span{display:flex;align-items:center}
+.channel-toolbar{justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-height:42px}
+.channel-views{gap:20px}
+.channel-views .be-button,.speed-options .be-button{box-shadow:none;color:#505763;font-weight:500;line-height:1.4}
+.channel-views .be-button{min-height:42px;font-size:14px!important;padding:0 1px;border-radius:0;border:0;border-bottom:2px solid transparent}
+.channel-views .be-button[aria-pressed=true]{color:#1c2028;font-weight:620;border-bottom-color:var(--accent);background:none}
+.speed-options{gap:2px;background:#eceef2;border-radius:6px;padding:3px}
+.speed-options .be-button{min-height:27px;font-size:12px!important;padding:3px 10px;border-radius:4px}
+.speed-options .be-button[aria-pressed=true]{background:#fff;color:#3c379c;box-shadow:0 1px 2px #23215914}
+.speed-list{background:#fff;border-block:1px solid var(--divider);font-variant-numeric:tabular-nums}
+.speed-list+.speed-list{margin-top:12px}
+.speed-list button.speed-fields{display:grid;width:100%;height:auto;white-space:normal;text-align:left;border-radius:0;font-size:14px;line-height:1.5;box-shadow:none;font-weight:450}
+.speed-list button.speed-fields>strong{min-width:0;overflow-wrap:anywhere}
+.speed-notes span{white-space:nowrap}
+.speed-fields{display:grid;grid-template-columns:minmax(0,1.55fr) 1fr 1fr 1fr;align-items:center;gap:8px;padding:11px 16px;min-height:52px;font-size:14px;color:#353b45;overflow-wrap:anywhere}
+.speed-fields:first-child{background:#f6f7f9;color:var(--compare-secondary);font-size:12px;min-height:36px;padding-block:9px}
+.speed-fields+.speed-fields{border-top:1px solid #ebecef}
+.speed-fields span{gap:4px}
+.speed-fields span:nth-last-child(-n+2){justify-content:flex-end;text-align:right}
+.speed-fields .sorted{color:#4038ba;font-weight:600}
+.speed-fields strong{font-weight:600;color:#24273d}
+.speed-notes{font-size:12px;color:#555e6a;line-height:1.6;margin:8px 0 0}
 .tmp-page .tmp-result .tmp-speed, .route-speed { font-size:12px;font-variant-numeric:tabular-nums;color:#4c5474;overflow-wrap:anywhere }
 .route-speed { display:block;margin-top:4px }
-@container (max-width:780px) {
-  .channel-speed { gap:4px 8px }
-  .channel-speed svg { display:none }
-}
 @container (max-width:560px) {
-  .channel-speed { padding-top:5px }
-  #speed-comparison { padding:10px }
-  .speed-fields { grid-template-columns:minmax(0,1fr) 63px 60px 78px;gap:4px;padding:8px 3px;font-size:12px }
+  .channel-views{gap:12px}.speed-options .be-button{padding-inline:6px}.channel-toolbar{margin-bottom:2px}
+  .speed-fields,.speed-list button.speed-fields {grid-template-columns:minmax(0,1fr) 83px 58px 84px;gap:4px;padding:8px 6px;font-size:12px}
   .speed-fields svg {display:none}
+  .speed-list button.speed-fields .compare-badge{justify-self:start;font-size:12px;gap:4px}
+  .speed-list button.speed-fields .compare-badge:before{width:5px;height:5px}
+  .speed-fields span:nth-last-child(-n+2){white-space:nowrap}
+}
+@container (max-width:325px) {
+  .speed-fields,.speed-list button.speed-fields{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 10px}
+  .speed-fields:first-child span{display:none}
+  .speed-fields:first-child strong{grid-column:1/-1}
+  .speed-list button.speed-fields .compare-badge{justify-self:end}
+  .speed-fields span:nth-last-child(2){justify-content:flex-start}
+  button.speed-fields span:nth-last-child(2):before{content:'首字 '}
+  button.speed-fields span:last-child:before{content:'输出 '}
 }
 .compare-channels .compare-toggle.be-button { gap: 6px; border-radius: 8px }
 .channel-overview-empty { flex-wrap: wrap; color: var(--compare-secondary) }
@@ -63,9 +51,6 @@
 .live-metrics .stat-top, .live-metrics .stat-card small { color: var(--compare-secondary); font-size: 12px; line-height: 1.5 }
 .live-metrics .stat-top svg { color: #74798a }
 .live-metrics .stat-card strong { letter-spacing: normal; line-height: 1.25; margin: 6px 0 4px; font-size: 25px }
-@container (min-width: 666px) and (max-width: 790px) {
-  .compare-grid[data-count="3"] .compare-badge { justify-self: start }
-}
 @media (max-width: 940px) {
   .live-metrics.stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
   .live-metrics .stat-card { padding: 11px 12px }

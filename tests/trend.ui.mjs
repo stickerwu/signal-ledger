@@ -33,17 +33,28 @@ test('Speed comparison sorts within models; a live estimate replaces, then yield
   const get=s=>document.querySelector(s)
   assert.match(get('[data-signal=running] .channel-speed').textContent,/95 ms.*≈66.0 tok/)
   await click(get('.speed-toggle'))
+  assert.equal(get('#channel-summary').style.display,'none')
+  assert.notEqual(get('#speed-comparison').style.display,'none')
   assert.equal(document.querySelectorAll('.speed-list').length,2)
   const first=()=>get('.speed-list .speed-fields:nth-child(2)').textContent
   assert.match(first(),/^Q.*95 ms/)
+  let chosen
+  window.ledger.selectTimeline=(provider, id)=>{ chosen=[provider,id] }
+  await click(get('.speed-list .speed-fields:nth-child(2)'))
+  assert.deepEqual(chosen,['q','q::a'])
+  window.dispatchEvent(new window.CustomEvent('ledger:timeline',{detail:{provider:'q',groups:[]}}))
+  await settle()
+  assert.equal(get('.speed-list .speed-fields:nth-child(2)').getAttribute('aria-pressed'),'true')
   await click(get('.speed-options button:last-child'))
   assert.match(first(),/^P.*1.20 s.*93.1 tok/)
+  assert.equal(get('.speed-list .speed-fields:nth-child(3)').getAttribute('aria-pressed'),'true')
+  assert.equal(get('.speed-list .speed-fields:nth-child(3)').dataset.signal,'running')
   const changed={...b,active_run:null,latest:{...target.latest,performance:{ttft_ms:102,tokens_per_second:102.55}}}
   window.dispatchEvent(new window.CustomEvent('ledger:state',{detail:{...window.ledger.getState(),targets:[a,changed,c]}}))
   await settle()
   assert.match(first(),/^Q.*102 ms/)
   assert.doesNotMatch(first(),/≈/)
-  assert.match(get('.speed-list:last-child').textContent,/—.*—/)
+  assert.match(get('.speed-list:last-of-type').textContent,/^b.*—.*—/)
   for (const update of [{catalog}, {targets:[a,{...changed,signal:'stale',signal_label:'结果已过期'},c]}]) {
     window.dispatchEvent(new window.CustomEvent('ledger:state',{detail:{...window.ledger.getState(),
       catalog:{...catalog,providers:[...catalog.providers,{...catalog.providers[0],id:'q'}]},...update}}))
@@ -51,4 +62,9 @@ test('Speed comparison sorts within models; a live estimate replaces, then yield
     assert.match(first(),/^P/)
     assert.match(get('.speed-list .speed-fields:nth-child(3)').textContent,/Q(线路不可用|结果已过期)—.*—/)
   }
+  await click(get('.channel-views button:first-child'))
+  assert.notEqual(get('#channel-summary').style.display,'none')
+  assert.equal(get('#speed-comparison').style.display,'none')
+  await click(get('.speed-toggle'))
+  assert.equal(get('.speed-options button:last-child').getAttribute('aria-pressed'),'true')
 })

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ButtonBase } from 'beui-vue'
-import { ChevronDown, Gauge, ArrowDownWideNarrow } from 'lucide-vue-next'
+import { ArrowUp, ArrowDown } from 'lucide-vue-next'
 
-const props = defineProps<{targets:any[]}>()
+const props = defineProps<{targets:any[]; provider?: string}>()
+const emit = defineEmits<{select:[provider:string, target:string]}>()
 const open = ref(false)
 const order = ref<'ttft_ms'|'tokens_per_second'>('ttft_ms')
 const byModel = computed(() => {
@@ -24,28 +25,33 @@ const byModel = computed(() => {
 </script>
 <template>
   <section class="speed-compare">
-    <ButtonBase class="speed-toggle" variant="ghost" size="sm" :aria-expanded="open" aria-controls="speed-comparison" @click="open=!open">
-      <Gauge :size="15" aria-hidden="true" />速度对比<ChevronDown :size="14" aria-hidden="true" />
-    </ButtonBase>
-    <div id="speed-comparison" v-show="open">
-      <div class="speed-options">
-        <span>按请求模型分组 · 检测中显示当前采样，结束后取本轮中位数。≈ 表示估算。</span>
-        <div role="group" aria-label="渠道速度排序">
+    <div class="channel-toolbar">
+      <div class="channel-views" role="group" aria-label="切换渠道视图">
+        <ButtonBase variant="ghost" size="sm" :aria-pressed="!open" aria-controls="channel-summary" @click="open=false">渠道概览</ButtonBase>
+        <ButtonBase class="speed-toggle" variant="ghost" size="sm" :aria-pressed="open" aria-controls="speed-comparison" @click="open=true">速度对比</ButtonBase>
+      </div>
+      <div v-if="open" class="speed-options" role="group" aria-label="渠道速度排序">
           <ButtonBase variant="ghost" size="sm" :aria-pressed="order==='ttft_ms'" @click="order='ttft_ms'">首字最快</ButtonBase>
           <ButtonBase variant="ghost" size="sm" :aria-pressed="order==='tokens_per_second'" @click="order='tokens_per_second'">输出最快</ButtonBase>
-        </div>
       </div>
+    </div>
+    <div id="channel-summary" v-show="!open"><slot /></div>
+    <div id="speed-comparison" v-show="open">
       <div class="speed-list" v-for="[model,rows] in byModel" :key="model">
         <div class="speed-fields"><strong>{{ model }}</strong><span>指纹状态</span>
-          <span :class="{sorted:order==='ttft_ms'}">首字耗时<ArrowDownWideNarrow v-if="order==='ttft_ms'" :size="13" /></span>
-          <span :class="{sorted:order==='tokens_per_second'}">输出速度<ArrowDownWideNarrow v-if="order==='tokens_per_second'" :size="13" /></span>
+          <span :class="{sorted:order==='ttft_ms'}">首字耗时<ArrowUp v-if="order==='ttft_ms'" :size="13" /></span>
+          <span :class="{sorted:order==='tokens_per_second'}">输出速度<ArrowDown v-if="order==='tokens_per_second'" :size="13" /></span>
         </div>
-        <div class="speed-fields" v-for="r in rows" :key="r.t.id">
-          <strong>{{ r.t.provider_name }}</strong><span>{{ r.status }}</span>
+        <ButtonBase class="speed-fields" variant="ghost" v-for="r in rows" :key="r.t.id"
+          :data-signal="r.t.offline ? 'offline' : r.t.active_run?.state || r.t.signal"
+          :aria-pressed="r.t.provider_id===provider" :title="'定位 ' + r.t.provider_name + ' · ' + model + ' 的时间线'"
+          @click="emit('select',r.t.provider_id,r.t.id)">
+          <strong>{{ r.t.provider_name }}</strong><span class="compare-badge">{{ r.status }}</span>
           <span :class="{sorted:order==='ttft_ms'}">{{ r.latency }}</span>
           <span :class="{sorted:order==='tokens_per_second'}">{{ r.speed }}</span>
-        </div>
+        </ButtonBase>
       </div>
+      <p class="speed-notes">检测中显示当前速度，结束后取本轮中位数。<span>≈ 表示估算。</span></p>
     </div>
   </section>
 </template>

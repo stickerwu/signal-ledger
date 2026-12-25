@@ -74,8 +74,8 @@ function renderPlanControls(){
  const auto=state.settings.auto_enabled;
  $('hero-model').textContent=models.size===1?plan[0].model:plan.length?plan.length+' 条线路':'';
  const cadence=cadenceSummary(plan);
- $('plan-description').textContent=plan.length?channels.size+' 个渠道 · '+(auto?'自动检测已开启 · '+cadence:'自动检测已暂停'):'选择要自动检测的渠道与模型';
- $('plan-cost').textContent=!plan.length?'在「自动检测」中选择检测范围':!n?'当前没有可用线路':(n<plan.length?n+' / '+plan.length+' 条线路可用 · ':'')+'仅检测计划内线路 · 每轮最多 '+n*3+' 次请求';
+ $('plan-description').textContent=plan.length?channels.size+' 个渠道 · '+(auto?'自动检测 · '+cadence:'自动检测已暂停'):'选择要自动检测的渠道与模型';
+ $('plan-cost').textContent=!plan.length?'在「自动检测」中选择检测范围':!n?'当前没有可用线路':(n<plan.length?n+' / '+plan.length+' 条线路可用 · ':'')+'计划内每轮最多 '+n*3+' 次请求';
  $('auto-toggle').textContent=autoPending?'正在切换…':auto?'暂停自动检测':'开启自动检测';
  $('auto-toggle').disabled=disconnected||autoPending||(!auto&&!plan.length);
  $('run-all').title=$('plan-cost').textContent;
@@ -97,13 +97,13 @@ function publishTimeline(loading=false){
  timelinePresentation={groups,provider:timelineProvider,loading,error:!overviewCache&&!loading&&timelineTargets().length?'历史暂不可用，请刷新重试':''};
  if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('ledger:timeline',{detail:timelinePresentation}));
 }
-function selectTimelineProvider(provider){
- const lane=overviewCache?.findIndex(d=>d.target.provider_id===provider)??-1;
+function selectTimelineProvider(provider,target){
+ const lane=overviewCache?.findIndex(d=>d.target.provider_id===provider&&(!target||d.target.id===target))??-1;
  if(lane<0)return;
  timelineProvider=provider;
  timelinePage=Math.floor(lane/6);
  paintTimeline();publishTimeline();
- const chosen=$('overview-chart').querySelector('.compare-lane.is-focused');
+ const chosen=target?Array.from($('overview-chart').querySelectorAll('[data-target-lane]')).find(el=>el.dataset.targetLane===target):$('overview-chart').querySelector('.compare-lane.is-focused');
  if(chosen?.getBoundingClientRect && chosen.getBoundingClientRect().bottom>window.innerHeight){
   chosen.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
@@ -335,7 +335,7 @@ function laneCaption(d,multi){
  const attrs=last?'data-action="open-probe" data-id="'+escapeHtml(t.id)+'" data-run="'+escapeHtml(last.id)+'"':'disabled';
  const laneTitle=escapeHtml('查看 '+t.provider_name+' · '+t.model+' 的逐次匹配');
  const toggle='<button type="button" class="lane-matches" aria-label="'+laneTitle+'" title="'+laneTitle+'" aria-expanded="false" aria-controls="match-panel" data-action="matches-lane" data-lane="'+escapeHtml(t.id)+'">'+icon('chevron-down')+'</button>';
- return '<div class="lane-caption"><button type="button" class="lane-label" '+attrs+' title="'+tip+'" aria-label="'+tip+'">'+icon('layers')+'<span><strong>'+name+'</strong>'+title+'<small>'+escapeHtml(label)+'</small></span></button>'+toggle+'</div>';
+ return '<div class="lane-caption"><button type="button" class="lane-label" '+attrs+' title="'+tip+'" aria-label="'+tip+'"><span><strong>'+name+'</strong>'+title+'<small>'+escapeHtml(label)+'</small></span></button>'+toggle+'</div>';
 }
 function drawOverview(lanes,min,max){
  const chart=$('overview-chart'),ruler=$('timeline-ruler');

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { ButtonBase, Sparkline } from 'beui-vue'
-import { Activity, ArrowUpRight, Check, ChevronDown, CircleHelp, CircleX, Clock3, Layers, TriangleAlert, WifiOff, Timer, Zap } from 'lucide-vue-next'
+import { ArrowUpRight, ChevronDown } from 'lucide-vue-next'
 import SpeedCompare from './SpeedCompare.vue'
 import Cadence, { nextRunText } from './Cadence.vue'
 
@@ -17,11 +17,6 @@ const props = defineProps<{ state: any }>()
 const timeline = shallowRef<Timeline | undefined>(window.ledger?.getTimeline())
 const expanded = ref(false)
 const maxCards = 6
-const icons: Record<string, typeof Check> = {
-  consistent: Check, mismatch: TriangleAlert, failed: CircleX, interrupted: CircleX,
-  insufficient: TriangleAlert, offline: WifiOff, queued: Clock3, running: Activity,
-  stale: Clock3, pending: Clock3,
-}
 function syncTimeline(event: Event) {
   timeline.value = (event as CustomEvent<Timeline>).detail
 }
@@ -30,7 +25,7 @@ onMounted(() => {
   timeline.value = window.ledger?.getTimeline()
 })
 onBeforeUnmount(() => window.removeEventListener('ledger:timeline', syncTimeline))
-function select(id: string) { window.ledger.selectTimeline(id) }
+function select(id: string, target?: string) { window.ledger.selectTimeline(id, target) }
 
 // The preview follows the latest result, independently of the timeline's zoom.
 // Never connect scores across a model/configuration or scoring-engine change.
@@ -73,12 +68,11 @@ function singleResult(t: any, offline: number) {
   const candidate = result?.prediction_name || result?.prediction
   const rejected = ['reject', 'not_model'].includes(result?.decision)
   const prefix = t.signal === 'stale' ? '已过期' : rejected ? '未采纳' : run || offline ? '上轮' : ''
-  const waiting = t.signal === 'pending' ? (run ? '等待本轮结果' : '等待新观测') : t.signal_label
   return {
     signal: offline ? 'offline' : run?.state || t.signal,
     label: offline ? '线路不可用' : run ? (run.state === 'queued' ? '排队中' : '检测中 ' + run.progress + '/3') : t.signal_label,
     prefix: candidate ? prefix : '',
-    value: candidate || (run || offline ? waiting : t.model),
+    value: candidate || '—',
     score: candidate && result.probability != null ? (result.probability * 100).toFixed(2) + '%' : '',
   }
 }
@@ -98,6 +92,7 @@ const groups = computed(() => {
   return [...scheduled]
 })
 const hasRoutes = computed(() => props.state?.catalog.providers.some((p: any) => p.active && p.models.length))
+const multipleModels = computed(() => new Set(groups.value.flatMap(([, rows]) => rows.map(t => t.model))).size > 1)
 const cards = computed(() => {
   const data = timeline.value
   const visible = expanded.value ? groups.value : groups.value.slice(0, maxCards)
@@ -142,37 +137,40 @@ const cards = computed(() => {
     </template>
   </div>
   <div v-else class="compare-channels">
+    <SpeedCompare :targets="groups.flatMap(group=>group[1])" :provider="timeline?.provider" @select="select">
     <div id="compare-grid" class="compare-grid" :data-count="cards.length">
+      <div class="channel-head" aria-hidden="true">
+        <span>渠道</span><span>指纹状态</span><span>最匹配模型</span><span>匹配率</span>
+        <span class="channel-trend">近期走势</span><span>首字耗时</span><span>输出速度</span><span>检测计划</span>
+      </div>
       <ButtonBase v-for="card in cards" :key="card.id" variant="outline" :press-scale="0.99"
         class="channel-card" :class="{ 'is-selected': card.selected }" :aria-pressed="card.selected"
         :title="card.title" :data-signal="card.signal" @click="select(card.id)">
         <span class="channel-body">
-          <span class="compare-name"><Layers :size="17" aria-hidden="true" /><strong>{{ card.name }}</strong></span>
-          <span class="compare-badge" :class="'status-' + card.signal">
-            <component :is="icons[card.signal] || CircleHelp" :size="14" aria-hidden="true" />{{ card.label }}
+          <span class="compare-name"><strong>{{ card.name }}</strong>
+            <small v-if="multipleModels && card.targets.length===1">请求 {{ card.targets[0].model }}</small>
           </span>
-          <span class="compare-result">
-            <span class="result-identity">
-              <span v-if="card.score && card.targets.length === 1" class="compare-score">{{ card.score }}</span>
-              <span class="candidate-name"><small v-if="card.prefix">{{ card.prefix }} </small>{{ card.value }}</span>
-              <small v-if="card.targets.length > 1 && card.score">{{ card.score }}</small>
-            </span>
-            <Sparkline v-if="card.series.length" :data="card.series" :label="card.trend" :messages="messages"
-              :format-value="formatScore" variant="area" color="var(--wave)" :height="36" :stroke-width="1.8" />
+          <span class="compare-badge">{{ card.label }}</span>
+          <span class="channel-candidate"><small v-if="card.prefix">{{ card.prefix }} </small>{{ card.value }}<small v-if="card.targets.length > 1 && card.score" class="channel-switches">{{ card.score }}</small></span>
+          <span class="compare-score"><span class="compare-sr">匹配率 </span>{{ card.targets.length === 1 && card.score ? card.score : '—' }}</span>
+          <span class="channel-trend">
+            <Sparkline v-if="card.series.length" :data="card.series" :label="card.trend" :messages="messages" :format-value="formatScore" variant="line" color="var(--wave)" :height="24" :stroke-width="1.6" />
+            <span v-else>—</span>
           </span>
           <span v-if="card.speed" class="channel-speed" title="首字：收到第一段正文的耗时。输出：每秒生成 token 数，≈ 表示估算。检测结束后显示本轮中位数。">
-            <span><Timer aria-hidden="true" :size="14" />首字 <b>{{ card.speed.latency }}</b></span>
-            <span><Zap aria-hidden="true" :size="14" />输出 <b>{{ card.speed.speed }}</b></span>
+            <span><small>首字 </small>{{ card.speed.latency }}</span>
+            <span><small>输出 </small>{{ card.speed.speed }}</span>
           </span>
+          <span v-else class="channel-multiple">分模型统计</span>
           <Cadence :targets="card.targets" :offline="!!card.offline" />
         </span>
       </ButtonBase>
     </div>
-    <SpeedCompare :targets="groups.flatMap(group=>group[1])" />
     <ButtonBase v-if="groups.length > maxCards" class="compare-toggle" variant="ghost" size="sm"
       aria-controls="compare-grid" :aria-expanded="expanded" @click="expanded = !expanded">
       {{ expanded ? '收起渠道' : '展开全部 ' + groups.length + ' 个渠道' }}
       <ChevronDown :size="15" aria-hidden="true" />
     </ButtonBase>
+    </SpeedCompare>
   </div>
 </template>
