@@ -1,0 +1,14 @@
+{
+  "repository": "https://github.com/Surajmaurya1/easyui",
+  "commit": "f7193ce6f96d38fb39734c0ed8be43567a7eee4a",
+  "files": {
+    "src/components/ui/PressButton.tsx": "6f985aaeb7482ebe43844f637d279a487bb2623fbcadd71c3400207af8ac083c",
+    "src/components/ui/StretchSwitch.tsx": "3e3c141a174257289acb7791859667d4f059ab0da5d6ffc749759e43e4b767d6",
+    "src/components/ui/SelectionBasket.tsx": "d87d4d838791e1a59b56a5fef56cc86f79d3ded64e5849daeb907f5632f1111b",
+    "src/lib/utils.ts": "294bd8cd51a7d1717bfd46a433434e366ee69ef4c01f3b74e6e7b28a05e87d75",
+    "src/lib/motion-tokens.ts": "4a1b9a23b8dab549100ce9e33c7a4fbdacdae4552563073329172ca4eaa11293"
+  },
+  "adaptations": [
+    "Chinese selection labels; accessible switch name; reduced motion via application provider"
+  ]
+}

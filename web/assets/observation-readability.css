@@ -1,0 +1,72 @@
+/* Refinements to the existing EasyUI workspace: readable operational metadata. */
+:root{--text-muted:#686c78}
+.hero p,.workspace-topbar>div:first-child,.connection,.nav-status,
+.channel-card-meta,.channel-overview-pages,.channel-rule>span:last-child,
+.focus-context .visible-range,.focus-context .annotation-toggle,
+.focus-heading .overview-legend>span,.focused-panel .timeline-footnote,
+.focus-navigation .timeline-navigator>span,.focus-navigation .timeline-navigator small,
+.changes-panel .section-bar span,.overview-changes th,.overview-changes small,
+.bank-pill,.sync-label,.bank-message{color:#626674}
+.workspace-topbar>div:first-child,.connection,.nav-status,.workspace-label small,
+.channel-card-models,.channel-card-meta,.channel-card-summary small,.model-count,
+.focus-context .visible-range,.focus-context .annotation-toggle,
+.focus-heading .overview-legend>span,.focused-panel .timeline-footnote,
+.focus-navigation .text-button,.focus-navigation .timeline-navigator>span,
+.focus-navigation .timeline-navigator small,.changes-panel .section-bar span,
+.overview-changes th,.overview-changes small,.bank-pill,.sync-label,.bank-message{font-size:12px;line-height:1.6}
+.workspace-label b,.sidebar-nav button,.overview-changes td,.overview-changes .model-tag{font-size:13px}
+.app-brand small,.sidebar-note,.sidebar-note b,.sidebar-note p,.nav-section-label{font-size:11px;color:#686c78}
+.channel-card-meta{flex-wrap:wrap}.bank-pill{flex-wrap:wrap}.bank-message{overflow-wrap:anywhere}
+.overview-period button,.text-button{color:#626674}
+.result-row .column-label,.result-row small,.row-run-status,.result-actions .text-button,
+.channel-result-header span:not(.channel-dot),.results-footer,.results-footer .text-button,
+.event p,.event time,.method-line,.page-footer{font-size:12px;line-height:1.6;color:#626674}
+.stat-top,.stat-card small,.results-panel .section-bar span{font-size:12px;line-height:1.6;color:#626674}
+.requested-model b,.best-candidate>.model-tag,.event b{font-size:14px}
+.overview-changes .model-tag{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.overview-changes .model-icon{flex:none}.overview-changes .text-button{color:#454956;font-size:12px}
+.overview-changes td{line-height:1.6}.overview-changes .change-time{font-variant-numeric:tabular-nums}
+.range-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:15px 0;border-bottom:1px solid #e7e8ee}
+.range-request b{display:block;font-size:14px;color:#252830;overflow-wrap:anywhere;line-height:1.6}
+.range-request small,.range-result-label,.range-result-time{display:block;font-size:12px;color:#626674;line-height:1.6}
+.range-request small{margin-top:3px}.range-result-label{margin-bottom:3px}
+.range-candidate{min-width:0}.range-candidate .text-button{font-size:13px;font-weight:600;color:#343946;white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.6;padding:0;justify-content:flex-start;min-height:30px}
+.range-candidate .icon{flex:none}.range-candidate>b{font-size:13px;font-weight:500;color:#626674}
+.range-result-time{grid-column:1/-1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.range-chart-hint{font-size:12px;color:#626674;margin:16px 0 8px}
+@media(max-width:1000px){.sidebar-nav button{font-size:0}}
+@media(max-width:760px){
+ .timeline-range-results:not(:empty){display:block;margin-bottom:10px}
+ .timeline-range-results h3{font-size:13px;color:#454956;margin:4px 0 0;font-weight:600;line-height:1.6}
+ .hero p{font-size:13px}.hero-actions .button{font-size:12px}
+ .focus-heading .overview-legend>span,.focus-context .visible-range,.focus-context .annotation-toggle,
+ .channel-card-meta,.channel-card-models,.channel-rule,.channel-rule>span:last-child,
+ .changes-panel .section-bar span,.focus-navigation .text-button,.focus-navigation .timeline-zoom-actions>span,
+ .focus-navigation .timeline-navigator>span,.focus-navigation .timeline-navigator small,
+ .focused-panel .timeline-footnote,.bank-pill,.sync-label,.date-label,.overview-period button{font-size:12px;line-height:1.6}
+ .channel-card-summary{font-size:13px}.focus-heading{gap:12px}
+ .focus-context{align-items:flex-start;flex-wrap:wrap}.focus-context .visible-range{flex-basis:100%}
+ .changes-panel .table-wrap{overflow:visible;border-radius:0;background:transparent}
+ .overview-changes{display:block;min-width:0;width:100%;background:transparent!important}
+ .overview-changes thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .overview-changes tbody{display:grid;gap:12px}
+ .overview-changes tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:16px;background:#fff;border:1px solid #e0e2e9;border-radius:9px}
+ .overview-changes td,.overview-changes td:first-child{position:static;display:block;padding:0;border:0;background:transparent;font-size:13px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .overview-changes .change-request{grid-column:1/-1;grid-row:1}
+ .overview-changes .change-request>.model-tag{font-size:14px;font-weight:600;color:#252830}
+ .overview-changes .change-request small{margin:2px 0 0 0;font-size:12px}
+ .overview-changes .change-time{grid-column:1/-1;grid-row:2;font-size:12px;color:#626674;padding-bottom:4px}
+ .overview-changes .change-from,.overview-changes .change-to{padding:10px 12px;background:#f6f7fa;border-radius:6px;align-self:stretch}
+ .overview-changes .change-from:before,.overview-changes .change-to:before{content:attr(data-label);display:block;margin-bottom:5px;font-size:12px;color:#626674}
+ .overview-changes .change-to:before{content:'→ 切换到'}
+ .overview-changes .change-from .model-icon,.overview-changes .change-to .model-icon{display:none}
+ .overview-changes .model-tag{font-size:13px;line-height:1.6;display:flex;align-items:flex-start;max-width:100%}
+ .overview-changes .change-note{grid-column:1/-1;font-size:12px;color:#626674;padding-top:4px}
+ .overview-changes .change-evidence{grid-column:1/-1;border-top:1px solid #eceef3;padding-top:8px}
+ .overview-changes .change-evidence button{font-size:13px;min-height:36px;width:100%;justify-content:space-between}
+ .overview-changes td.empty{grid-column:1/-1;font-size:13px;line-height:1.8;padding:0}
+ .changes-panel .section-bar>div{align-items:flex-start}.changes-panel .section-bar>div>span:last-child{flex-basis:100%}
+ .result-row small,.result-row .column-label,.row-run-status,.result-actions .text-button{font-size:12px}
+ .result-row{gap:14px}.requested-model small{margin:3px 0 0}.probability-pill{font-size:11px}
+ .bank-controls{align-items:flex-start}.bank-controls .bank-pill{flex:1;min-width:0;gap:5px}
+}

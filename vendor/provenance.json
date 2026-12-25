@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/xqy2006/ModelTrace",
+  "commit": "9dfc8ae9e6a162b5a7f27e088bf7db7e2ecca6ab",
+  "bankSha256": "8d5484b9e67df606d9bf00e59525be43c03386760176a13c42d92d37f723334a",
+  "scorerSha256": "9157015eff889a6dbd8c3a926947610a007609918cc34bbd3d6aa2dc5baa59bf",
+  "bankBuiltAt": "2026-12-23T06:52:19.315977+00:00",
+  "modelCount": 23,
+  "sameContextCalibrated": false,
+  "multilingualCalibrated": false,
+  "license": "MIT"
+}

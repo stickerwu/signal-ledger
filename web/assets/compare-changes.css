@@ -1,0 +1,51 @@
+.comparison-changes{
+ container-type:inline-size;margin:24px 0;padding:0 clamp(16px,1.9vw,28px) 7px;
+ background:#fff;border:1px solid #d9deea;border-radius:13px;color:#171a25;
+}
+.comparison-changes>header{display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;min-height:63px;padding:12px 0;border-bottom:1px solid #e2e5ef}
+.comparison-changes h2{margin:0;font-size:25px;line-height:1.35;color:#111421;font-weight:700;letter-spacing:-.02em}
+.comparison-changes #overview-change-count{font-size:15px;color:#545b70;line-height:1.5}
+.comparison-changes #overview-change-count.is-incomplete{color:#965210}
+.comparison-changes header .text-button{margin-left:auto;color:#545b70;font-size:14px}
+.comparison-changes .switch-row{
+ display:grid;grid-template-columns:15.5fr 17fr 38fr 15fr 14.5fr;align-items:center;
+ gap:14px;padding:4px 2px;min-height:51px;font-size:17px;line-height:1.45;font-variant-numeric:tabular-nums;
+}
+.comparison-changes .switch-row+.switch-row{border-top:1px solid #e3e6ef}
+.comparison-changes .switch-row>*{min-width:0}
+.comparison-changes .switch-route,.comparison-changes .switch-pair{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.comparison-changes .switch-route .icon,.comparison-changes .switch-pair .icon{width:20px;height:20px;flex:none;opacity:.84}
+.comparison-changes .switch-route strong{font-weight:600}
+.comparison-changes .switch-row small{font-size:12px;color:#5b6275;display:block;line-height:1.5}
+.comparison-changes .switch-pair{gap:clamp(9px,1.35vw,22px)}
+.comparison-changes .switch-pair>span{background:#f0f1f6;padding:3px 13px;border-radius:6px;line-height:1.4}
+.comparison-changes .switch-pair>span:last-child{background:#eaebff;color:#3237a5}
+.comparison-changes .switch-score{color:#30374a}
+.comparison-changes .switch-row .text-button,.comparison-changes #changes-more{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#4346cc;font-weight:550;font-size:16px;padding:5px 0;min-height:36px}
+.comparison-changes .switch-row .text-button{justify-self:end;white-space:nowrap}
+.comparison-changes .switch-row .text-button .icon{width:18px;height:18px;filter:brightness(0) saturate(100%) invert(26%) sepia(61%) saturate(3413%) hue-rotate(231deg)}
+.comparison-changes #changes-more{width:100%;border-top:1px solid #e2e5ef;padding:11px 0 6px;font-size:14px}
+.comparison-changes .text-button:hover{text-decoration:underline;text-underline-offset:3px}
+.comparison-changes .switch-empty{padding:22px 0;text-align:center;color:#62697c;font-size:14px}
+@container(max-width:1100px){
+ .comparison-changes h2{font-size:21px}.comparison-changes #overview-change-count{font-size:14px}
+ .comparison-changes .switch-row{font-size:15px;grid-template-columns:112px 1fr 2fr minmax(78px,.84fr) auto;gap:12px}
+ .comparison-changes .switch-route,.comparison-changes .switch-pair{gap:7px}
+ .comparison-changes .switch-pair>span{padding:3px 8px}
+ .comparison-changes .switch-row .text-button{font-size:14px}
+}
+@container(max-width:830px){
+ .comparison-changes>header{gap:6px 14px}
+ .comparison-changes .switch-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'route time' 'pair pair' 'score link';gap:7px 12px;padding:12px 0}
+ .comparison-changes .switch-row time{grid-area:time;text-align:right;font-size:13px;color:#5b6275}
+ .comparison-changes .switch-route{grid-area:route}.comparison-changes .switch-pair{grid-area:pair}
+ .comparison-changes .switch-score{grid-area:score;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;font-size:14px}
+ .comparison-changes .switch-row .text-button{grid-area:link}
+ .comparison-changes .switch-pair .icon{width:17px;height:17px}
+}
+@container(max-width:560px){
+ .comparison-changes #overview-change-count{order:3;flex-basis:100%;font-size:13px}
+ .comparison-changes h2{font-size:19px}
+ .comparison-changes .switch-pair{font-size:14px}
+ .comparison-changes .switch-pair>span{padding:4px 7px}
+}

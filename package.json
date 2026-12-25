@@ -1,0 +1,32 @@
+{
+  "name": "signal-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "desktop:prepare": "node scripts/build-desktop.mjs",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "build": "node ui/build.mjs",
+    "test": "node --test tests/selection.test.mjs tests/timeline.test.mjs tests/brush.test.mjs && node tests/ui_regression.cjs && node tests/modal_regression.cjs && node tests/temporary_regression.cjs && node tests/providers_regression.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "framer-motion": "^12.23.0",
+    "lucide-react": "^0.468.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/cli": "^4.1.0",
+    "typescript": "^5.9.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}

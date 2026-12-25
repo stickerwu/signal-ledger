@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="monitor-token" content="__PAGE_TOKEN__">
+  <meta name="description" content="在本机持续核验 Magpie 和自定义供应商的模型指纹与历史变化">
+  <title>Signal Ledger · 模型观测</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script src="/assets/timeline-core.js" defer></script>
+  <script src="/assets/compat.js" defer></script>
+  <script src="/assets/compare-brush.js" defer></script>
+  <script src="/assets/compare-changes.js" defer></script>
+  <script src="/assets/compare-matches.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/assets/providers.js" defer></script>
+  <script src="/assets/easyui.js" defer></script>
+</head>
+<body>
+<header class="compare-header">
+ <div class="compare-topbar">
+  <a class="app-brand" href="/" aria-label="Signal Ledger 首页"><span><img src="/icons/activity.svg" alt=""></span><b>Signal Ledger</b></a>
+  <nav class="sidebar-nav" aria-label="主导航">
+   <button class="selected" data-action="overview" aria-current="page"><img class="icon" src="/icons/layers.svg" alt="">模型观测</button>
+   <button data-action="automation"><img class="icon" src="/icons/play.svg" alt="">自动检测</button>
+   <button data-action="temporary" aria-haspopup="dialog"><img class="icon" src="/icons/zap.svg" alt="">临时检测</button>
+   <button data-action="providers" aria-haspopup="dialog"><img class="icon" src="/icons/database.svg" alt="">供应商</button>
+   <button data-action="events"><img class="icon" src="/icons/shield.svg" alt="">异常与恢复<small class="compare-sr" id="event-count">0</small></button>
+  </nav>
+  <span class="compare-sr" id="current-page-label">模型观测</span>
+  <div class="compare-status">
+   <span class="connection" id="connection"><i></i>连接本机服务中</span>
+   <button class="compare-tools-trigger" popovertarget="compare-tools" aria-label="工作空间管理" title="检测开关、指纹库与系统设置"><img src="/icons/settings-2.svg" alt=""></button>
+  </div>
+  <div id="compare-tools" popover aria-label="工作空间管理">
+   <div class="compare-tools-row"><span id="focus-plan-status" role="status">正在同步计划</span><button class="button small" id="auto-toggle" data-action="toggle-auto" disabled>暂停自动检测</button></div>
+   <div class="bank-controls">
+    <span class="bank-pill"><img class="icon" src="/icons/database.svg" alt=""><span id="bank-version"></span><span class="sync-label" id="bank-sync-label">自动同步 · 每日</span></span>
+    <button class="button small" data-action="bank-check" id="bank-check">检查更新</button>
+   </div>
+   <div class="compare-tools-row">
+    <button data-action="settings" aria-haspopup="dialog" popovertarget="compare-tools" popovertargetaction="hide"><img class="icon" src="/icons/settings-2.svg" alt="">系统设置</button>
+    <button data-action="export" popovertarget="compare-tools" popovertargetaction="hide"><img class="icon" src="/icons/download.svg" alt="">导出历史</button>
+   </div>
+   <div class="compare-local-note"><span>数据只保存在本机</span><time id="clock"></time></div>
+  </div>
+ </div>
+</header>
+<main class="ledger-main">
+ <div id="overview-view">
+  <div class="hero compare-hero">
+   <div class="compare-heading"><div><h1>模型观测</h1><span id="hero-model"></span></div><p id="plan-description">正在读取检测计划…</p></div>
+   <div class="hero-actions">
+    <button class="button" data-action="automation"><img class="icon" src="/icons/calendar-days.svg" alt="">配置计划</button>
+    <button class="button" data-action="temporary" aria-haspopup="dialog"><img class="icon" src="/icons/play.svg" alt="">临时检测</button>
+    <button class="button primary" data-action="run-all" id="run-all" aria-describedby="plan-cost" disabled><img class="icon" src="/icons/play.svg" alt=""><span id="run-label">检测本轮</span></button>
+    <small id="plan-cost"></small>
+   </div>
+  </div>
+  <div class="error-banner hidden" id="offline-banner" role="alert">本机服务连接中断，正在重连。下方保留上次数据。<button data-action="reload">重新打开</button></div>
+  <div id="bank-message" class="bank-message hidden" role="status"></div>
+  <div id="timeline-channels" aria-label="自动检测渠道概览"></div>
+  <section class="comparison-board" aria-labelledby="timeline-title">
+   <header class="board-heading">
+    <h2 id="timeline-title">观测时间线</h2>
+    <div class="period-switch" role="group" aria-label="观测时间范围">
+     <button data-overview-days="1">近 24 小时</button><button data-overview-days="7" class="selected">近 7 天</button><button data-overview-days="30">近 30 天</button>
+    </div>
+    <span id="overview-summary" role="status"></span>
+   </header>
+   <div class="compare-context">
+    <span id="timeline-visible-range"></span><div id="overview-legend" aria-label="状态图例"></div>
+   </div>
+   <div class="comparison-plot" id="overview-chart" tabindex="0" role="group" aria-label="多渠道观测，方向键平移，加减键缩放，0 恢复范围"></div>
+   <div id="timeline-ruler" class="compare-ruler" aria-hidden="true"></div>
+   <div class="timeline-model-pages" id="timeline-pages" hidden>
+    <span id="timeline-page-label"></span><div><button class="button small" id="timeline-page-prev" data-action="timeline-page-prev">上一页线路</button><button class="button small" id="timeline-page-next" data-action="timeline-page-next">下一页线路</button></div>
+   </div>
+   <div class="compare-navigator">
+    <div class="compare-extent"><button id="timeline-reset" data-action="timeline-reset" title="恢复完整时间范围">完整范围</button><small id="today-label"></small></div>
+    <div id="compare-brush"></div>
+   </div>
+   <div class="compare-tools">
+    <button data-action="timeline-out" id="timeline-zoom-out" aria-label="缩小时间轴">缩小</button>
+    <span id="timeline-zoom-level">1.0×</span>
+    <button data-action="timeline-in" id="timeline-zoom-in" aria-label="放大时间轴">放大</button>
+    <button data-action="timeline-fit" id="timeline-fit">聚焦观测</button>
+    <label><input id="timeline-annotations" type="checkbox">标记切换</label>
+    <span id="timeline-pan-caption"></span>
+    <button type="button" class="match-toggle" id="match-toggle" data-action="matches-toggle" aria-controls="match-panel" aria-expanded="false" disabled><span id="match-toggle-label">展开逐次匹配</span><img class="icon" src="/icons/chevron-down.svg" alt=""></button>
+   </div>
+   <section class="match-panel" id="match-panel" aria-labelledby="match-title" hidden>
+    <header><h3 id="match-title">逐次匹配</h3><span id="match-count" role="status"></span><button type="button" class="match-close" data-action="matches-close" aria-label="收起逐次匹配明细">收起<img class="icon" src="/icons/chevron-down.svg" alt=""></button></header>
+    <div id="match-filters" class="match-filters" role="group" aria-label="按时间线线路筛选"></div>
+    <div class="match-head match-columns" id="match-head" aria-hidden="true"><span>观测时间（北京）</span><span>渠道 / 请求模型</span><span>最匹配模型</span><span>指纹库匹配概率</span><span>判定</span><span>详情</span></div>
+    <div id="match-rows" role="list" aria-label="逐次观测结果"></div>
+    <footer><span>匹配概率来自当次指纹库，仅供参考。点开一条记录可比较候选。</span><div id="match-pages"><button type="button" data-action="matches-prev" id="match-prev">上一页</button><span id="match-page"></span><button type="button" data-action="matches-next" id="match-next">下一页</button></div></footer>
+   </section>
+  </section>
+  <section class="comparison-changes" aria-labelledby="changes-title">
+   <header><h2 id="changes-title">可靠候选切换</h2><span id="overview-change-count"></span><button data-action="export" class="text-button"><img class="icon" src="/icons/download.svg" alt="">导出记录</button></header>
+   <div id="overview-changes" role="list"></div>
+   <button id="changes-more" data-action="timeline-more" class="text-button" hidden>显示更多</button>
+  </section>
+  <div id="easyui-metrics"></div>
+  <section class="ledger-panel results-panel" aria-labelledby="result-title"><header class="section-bar"><div><h2 id="result-title">当前识别结果</h2><span>基于最近成功观测 <span id="scheduler-label"></span></span></div><div class="result-tools"><label class="search-box"><img class="icon" src="/icons/search.svg" alt=""><input id="search" type="search" placeholder="搜索模型或线路" aria-label="搜索模型或线路"></label><select id="status-filter" aria-label="筛选监测状态"><option value="all">全部状态</option><option value="mismatch">疑似不一致</option><option value="consistent">与预期一致</option><option value="unlisted">模型未收录</option><option value="problem">失败 / 待判定</option></select><button class="icon-button" data-action="refresh" aria-label="刷新观测"><img class="icon" src="/icons/refresh-cw.svg" alt=""></button></div></header><div id="target-rows"></div><footer class="results-footer"><div><label class="archive-toggle"><input type="checkbox" id="show-archived">显示暂停 / 旧线路</label><span id="target-count"></span></div><div><button class="text-button" data-action="automation">选择渠道 / 模型</button><button class="text-button" data-action="add">添加目标</button><button class="text-button" data-action="settings">检测设置</button></div></footer></section>
+  <section class="ledger-panel events-panel" id="events-section"><header class="section-bar"><div><h2>异常与恢复</h2><span>连续两轮有效指纹不一致时记录 · 仅在本页面提醒</span></div></header><div id="events-list" class="events-list"></div></section>
+  <div class="method-line"><img class="icon" src="/icons/circle-help.svg" alt=""><span>归因结果是线索，不是身份证明。ModelTrace 会估计库外概率，未采纳或低于 90% 的候选不用于判定一致性。每轮每模型 3 条探针会消耗模型额度。</span></div>
+  <footer class="page-footer"><span>LOCAL ONLY · 历史记录仅保存在本机</span><span id="updated-label"></span></footer>
+</div><div id="automation-view" hidden><div id="automation-root"></div></div></main>
+<div hidden id="route-banner"></div><div hidden><span id="metric-total"></span><span id="metric-consistent"></span><span id="metric-mismatch"></span><span id="metric-unknown"></span><span id="metric-running"></span></div>
+<dialog id="cluster-dialog" class="cluster-dialog" aria-labelledby="cluster-title"><div class="dialog-title"><h2 id="cluster-title">合并观测</h2><button type="button" class="icon-button" data-close="cluster-dialog" aria-label="关闭合并观测"><img class="icon" src="/icons/x.svg" alt=""></button></div><p id="cluster-subtitle" class="dialog-copy"></p><div id="cluster-rows"></div></dialog>
+<div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+<aside id="history-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-header"><div><div class="eyebrow">OBSERVATION HISTORY</div><h2 id="drawer-title">模型历史</h2><p id="drawer-subtitle"></p></div><button class="icon-button" data-action="close-drawer" aria-label="关闭历史详情"><img class="icon" src="/icons/x.svg" alt=""></button></div>
+  <div class="drawer-body"><div class="history-facts" id="history-facts"></div><div class="history-toolbar"><div class="segmented" id="period-buttons"><button data-days="1">1 天</button><button data-days="7" class="selected">7 天</button><button data-days="30">30 天</button></div><span id="history-count" class="subtle"></span></div><div class="chart-box"><div class="chart-heading"><b>候选模型时间线</b><span class="subtle">按真实检测时间排列 · 点选记录查看探针</span></div><div id="history-chart"></div><div id="chart-legend" class="chart-legend"></div></div><h3 class="section-heading">候选切换记录 <span class="subtle">仅比较已采纳且 ≥90% 的完整观测</span></h3><div id="change-list" class="change-list"></div><h3 class="section-heading">全部探测记录</h3><div class="table-wrap"><table class="history-table"><thead><tr><th>时间 / 来源</th><th>指纹候选</th><th>状态 / 概率</th><th>耗时</th><th></th></tr></thead><tbody id="history-rows"></tbody></table></div><button id="more-history" class="button wide hidden" data-action="more-history">加载更多记录</button><div id="probe-detail"></div></div>
+</aside>
+<dialog id="settings-dialog" class="settings-modal" aria-labelledby="settings-title" aria-describedby="settings-description">
+ <form id="settings-form" class="dialog-shell">
+  <header class="dialog-title modal-header"><div><h2 id="settings-title">检测设置</h2><p id="settings-description">调整运行节奏、渠道计划与指纹库。</p></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="关闭设置"><img class="icon" src="/icons/x.svg" alt=""></button></header>
+  <div id="settings-tabs" class="settings-tabs" role="tablist" aria-label="检测设置分类">
+   <button type="button" role="tab" id="settings-tab-general" data-action="settings-tab" data-settings-tab="general" aria-controls="settings-panel-general" aria-selected="true">常规</button>
+   <button type="button" role="tab" id="settings-tab-channels" data-action="settings-tab" data-settings-tab="channels" aria-controls="settings-panel-channels" aria-selected="false" tabindex="-1">渠道计划</button>
+   <button type="button" role="tab" id="settings-tab-banks" data-action="settings-tab" data-settings-tab="banks" aria-controls="settings-panel-banks" aria-selected="false" tabindex="-1">指纹库</button>
+   <button type="button" role="tab" id="settings-tab-about" data-action="settings-tab" data-settings-tab="about" aria-controls="settings-panel-about" aria-selected="false" tabindex="-1">说明</button>
+  </div>
+  <div id="settings-body" class="dialog-body settings-body">
+   <section id="settings-panel-general" role="tabpanel" data-settings-panel="general" aria-labelledby="settings-tab-general" tabindex="0">
+    <div class="settings-section-heading"><h3>运行设置</h3><p>默认间隔适用于未单独配置的渠道。</p></div>
+    <label class="settings-switch-row" for="auto-enabled"><span><b>自动检测总开关</b><small>按已保存的模型选择执行，浏览器关闭后服务继续运行。</small></span><input type="checkbox" id="auto-enabled" aria-label="启用已选择模型的自动检测"></label>
+    <div class="settings-field-grid">
+     <div class="settings-field"><label class="field-label" for="interval">默认检测间隔</label><div class="input-with-unit"><input id="interval" type="number" min="5" max="1440" required aria-describedby="interval-help"><span>分钟</span></div><p id="interval-help">5–1440 分钟，从每个模型上一轮结束起计算。</p></div>
+     <div class="settings-field"><label class="field-label" for="parallel-targets">并行检测数量</label><div class="input-with-unit"><input id="parallel-targets" type="number" min="1" max="8" step="1" value="2" required aria-describedby="parallel-help"><span>个目标</span></div><p id="parallel-help">最多 8 个目标，其余排队。调低上限不会中断当前轮。</p></div>
+    </div>
+    <div class="settings-note"><img class="icon" src="/icons/circle-help.svg" alt=""><p>每个模型每轮发送 3 条探针，按线路支持的推理档位顺序执行，通常需要数分钟。修改计划或关闭自动检测不会中断当前轮。</p></div>
+   </section>
+   <section id="settings-panel-channels" role="tabpanel" data-settings-panel="channels" aria-labelledby="settings-tab-channels" tabindex="0" hidden>
+    <div class="settings-section-heading"><h3>各渠道检测计划</h3><p>动态检测按模型独立调整。出现一次可靠的疑似不一致就加测，连续一致达到设定次数后恢复常规间隔。结果不确定或检测失败会中断连续计数。</p></div>
+    <div id="channel-schedules" class="channel-schedules"></div>
+    <p class="dialog-copy">固定间隔留空时沿用默认设置。关闭渠道自动检测后仍可手动检测。请在“自动检测”页选择模型。</p>
+   </section>
+   <section id="settings-panel-banks" role="tabpanel" data-settings-panel="banks" aria-labelledby="settings-tab-banks" tabindex="0" hidden>
+    <div class="settings-section-heading"><h3>指纹库管理</h3><p>每 24 小时自动检查，只启用通过兼容性与评分校验的数据。</p><p class="bank-execution-note">检查更新与回退会立即执行；自动更新开关需保存。</p></div>
+    <div class="bank-source-list">
+     <section class="bank-source-card" aria-label="ModelTrace 指纹库"><div class="bank-source-heading"><b>ModelTrace</b><label class="bank-auto"><input type="checkbox" id="bank-auto-modeltrace">自动更新</label></div><p class="dialog-copy" id="bank-state-modeltrace"></p><div class="bank-settings"><button type="button" class="button small" data-action="bank-check" data-bank-source="modeltrace" id="bank-check-modeltrace" aria-label="检查更新 ModelTrace">检查更新</button><button type="button" class="button small" data-action="bank-rollback" data-bank-source="modeltrace" id="bank-rollback-modeltrace" aria-label="回退 ModelTrace">回退上一版</button></div></section>
+     <section class="bank-source-card" aria-label="LM Detector 指纹库"><div class="bank-source-heading"><b>LM Detector</b><label class="bank-auto"><input type="checkbox" id="bank-auto-lm-detector">自动更新</label></div><p class="dialog-copy" id="bank-state-lm-detector"></p><div class="bank-settings"><button type="button" class="button small" data-action="bank-check" data-bank-source="lm-detector" id="bank-check-lm-detector" aria-label="检查更新 LM Detector">检查更新</button><button type="button" class="button small" data-action="bank-rollback" data-bank-source="lm-detector" id="bank-rollback-lm-detector" aria-label="回退 LM Detector">回退上一版</button></div></section>
+    </div>
+   </section>
+   <section id="settings-panel-about" role="tabpanel" data-settings-panel="about" aria-labelledby="settings-tab-about" tabindex="0" hidden>
+    <div class="settings-section-heading"><h3>如何理解观测结果</h3><p>指纹归因提供候选线索，不证明模型的真实身份。</p></div>
+    <dl class="settings-definitions"><div><dt>判定规则</dt><dd>三条探针均有效、指纹库采纳且候选概率达到 90% 时才与预期比较。ModelTrace 的库外概率表示指纹不属于已知候选的可能性。未收录请求模型只显示近似候选，分组候选无法区分组内型号。</dd></div><div><dt>异常与恢复</dt><dd>连续两轮疑似不一致时记录持续异常。固定检测在下一次与预期一致时记录恢复。动态检测需连续与预期一致达到设定次数，才记录恢复并回到常规间隔。超过两倍检测间隔的旧结果标为过期。</dd></div><div><dt>运行条件</dt><dd id="settings-bank"></dd></div></dl>
+   </section>
+  </div>
+  <footer class="dialog-actions modal-footer"><p id="settings-error" class="modal-error" role="alert" hidden></p><span id="settings-save-hint" class="settings-save-hint">修改后保存生效</span><div><button type="button" class="button" data-close="settings-dialog">取消</button><button class="button primary" id="settings-save" type="submit">保存设置</button></div></footer>
+ </form>
+</dialog>
+<dialog id="add-dialog" aria-labelledby="add-title"><form id="add-form" class="dialog-shell"><header class="dialog-title modal-header"><h2 id="add-title">添加手动检测线路</h2><button type="button" class="icon-button" data-close="add-dialog" aria-label="关闭添加目标"><img class="icon" src="/icons/x.svg" alt=""></button></header><div class="dialog-body"><p class="dialog-copy">可选择本机 Magpie 或自定义供应商的模型。标记为「自动路由」的线路由 Magpie 选择上游。</p><label class="field-label" for="add-provider">线路</label><select id="add-provider"></select><label class="field-label" for="add-model">模型</label><select id="add-model"></select><div class="info-box">添加后仅可手动检测。如需定时运行，请在“配置计划”中勾选并保存。</div></div><footer class="dialog-actions modal-footer"><button type="button" class="button" data-close="add-dialog">取消</button><button class="button primary" type="submit">添加手动线路</button></footer></form></dialog>
+<dialog id="target-dialog" aria-labelledby="target-title"><form id="target-form" class="dialog-shell"><header class="dialog-title modal-header"><h2 id="target-title">目标设置</h2><button type="button" class="icon-button" data-close="target-dialog" aria-label="关闭目标设置"><img class="icon" src="/icons/x.svg" alt=""></button></header><div class="dialog-body"><p id="target-name" class="dialog-copy"></p><label class="check-row"><input id="target-enabled" type="checkbox">启用此目标的检测</label><label class="field-label" for="target-effort">探针推理档位</label><select id="target-effort"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="xhigh">xhigh（默认）</option></select><label class="field-label" for="target-bank">指纹来源</label><select id="target-bank"></select><p class="dialog-copy" id="target-bank-note"></p><label class="field-label" for="target-expected">比对预期</label><select id="target-expected"></select><div class="info-box">默认按请求模型核验。手动指定候选只改变比对预期，不证明原模型名称的真实身份。</div></div><footer class="dialog-actions modal-footer"><button type="button" class="button" data-close="target-dialog">取消</button><button class="button primary" type="submit">保存目标</button></footer></form></dialog>
+<dialog id="temporary-dialog" aria-labelledby="temporary-title" aria-describedby="temporary-description"><form id="temporary-form" class="dialog-shell"><header class="dialog-title modal-header"><div><h2 id="temporary-title">临时检测</h2><p id="temporary-description">选择渠道和模型，只检测一轮并保留历史。</p></div><button type="button" class="icon-button" data-close="temporary-dialog" aria-label="关闭临时检测"><img class="icon" src="/icons/x.svg" alt=""></button></header><div class="dialog-body temporary-body"><div class="temporary-layout"><section class="temporary-picker" aria-labelledby="temporary-picker-title"><div class="temporary-picker-heading"><div><h3 id="temporary-picker-title">选择路线</h3><span id="temporary-selection-count" class="subtle"></span></div><span id="temporary-match-count" class="subtle"></span></div><div class="temporary-toolbar"><label class="temporary-search"><img class="icon" src="/icons/search.svg" alt=""><input id="temporary-search" type="search" placeholder="搜索模型或渠道" aria-label="搜索临时检测渠道或模型"></label><div class="temporary-filter"><button type="button" id="temporary-provider-trigger" class="temporary-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="temporary-provider-menu"><span id="temporary-provider-label">全部渠道</span><span id="temporary-provider-count" class="temporary-filter-count"></span><img class="icon" src="/icons/chevron-down.svg" alt=""></button><div id="temporary-provider-menu" class="temporary-filter-menu" role="listbox" aria-label="筛选临时检测渠道" hidden></div></div></div><div class="temporary-list-actions"><button type="button" class="text-button" id="temporary-select-visible">全选当前结果</button><button type="button" class="text-button" id="temporary-clear-selection">清空选择</button></div><div id="temporary-route-list" class="temporary-route-list" role="group" aria-label="临时检测可用路线"></div></section><aside class="temporary-inspector" aria-label="临时检测参数"><div class="temporary-inspector-heading"><h3>检测配置</h3></div><div id="temporary-summary" class="temporary-summary" role="status">尚未选择模型</div><dl class="temporary-facts"><div><dt>每模型探针</dt><dd>3 条</dd></div><div><dt>预计请求</dt><dd id="temporary-probe-count">0</dd></div><div><dt>写入历史</dt><dd>是</dd></div></dl><div class="temporary-inspector-note"><img class="icon" src="/icons/circle-help.svg" alt=""><p>完成后，在「当前识别结果」中打开该模型的「变化历史」，即可查看探针。</p></div></aside></div><section id="temporary-progress" class="temporary-progress" aria-live="polite" hidden><div class="temporary-progress-heading"><div><h3>本轮进度</h3><span id="temporary-progress-count" class="subtle"></span></div><span class="temporary-progress-live"><i></i>实时同步</span></div><div id="temporary-progress-list" class="temporary-progress-list"></div></section><p id="temporary-error" class="modal-error" role="alert" hidden></p></div><footer class="dialog-actions modal-footer"><span class="settings-save-hint" id="temporary-footer-hint">不会修改自动计划</span><div><button type="button" class="button" data-close="temporary-dialog" id="temporary-cancel">取消</button><button class="button primary" id="temporary-submit" type="submit" disabled>开始临时检测</button></div></footer></form></dialog>
+<dialog id="providers-dialog" aria-labelledby="providers-title" aria-describedby="providers-hint">
+ <form class="dialog-shell" id="providers-form" autocomplete="off">
+  <header class="dialog-title modal-header">
+   <div><h2 id="providers-title">供应商</h2><p id="providers-hint">默认读取本机 Magpie，也可以直接连接自己的模型接口。</p></div>
+   <button type="button" class="icon-button" data-provider-op="close" aria-label="关闭供应商"><img class="icon" src="/icons/x.svg" alt=""></button>
+  </header>
+  <div class="dialog-body">
+   <section id="providers-list" aria-label="已配置供应商">
+    <div class="provider-magpie">
+     <img class="icon" src="/icons/layers.svg" alt="">
+     <div><strong>本机 Magpie</strong><span id="providers-magpie-port"></span></div>
+     <span id="providers-magpie-state" role="status">读取中…</span>
+    </div>
+    <div class="providers-heading"><h3>自定义供应商 <span id="providers-total"></span></h3><button type="button" class="text-button" data-provider-op="reload"><img class="icon" src="/icons/refresh-cw.svg" alt="">刷新</button></div>
+    <div id="providers-items" aria-live="polite"></div>
+   </section>
+   <fieldset id="providers-editor" hidden disabled>
+    <label for="provider-name">供应商名称<input id="provider-name" required placeholder="例如，工作室模型" maxlength="80" /></label>
+    <div class="providers-protocol"><span id="provider-protocol-label">接口协议</span>
+     <div role="group" aria-labelledby="provider-protocol-label">
+      <button type="button" data-protocol="responses" aria-pressed="true">Responses</button>
+      <button type="button" data-protocol="chat" aria-pressed="false">Chat Completions</button>
+      <button type="button" data-protocol="messages" aria-pressed="false">Messages</button>
+     </div>
+    </div>
+    <label for="provider-url">接口地址（Base URL）<input id="provider-url" type="url" spellcheck="false" autocomplete="off" required placeholder="https://api.example.com/v1" aria-describedby="provider-url-note"/><small id="provider-url-note"></small></label>
+    <label for="provider-key">API 密钥<input id="provider-key" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="provider-key-note"/><small id="provider-key-note"></small></label>
+    <label for="provider-models">模型 ID <span>每行一个</span><textarea id="provider-models" required spellcheck="false" rows="3" placeholder="model-a&#10;model-b"></textarea></label>
+   </fieldset>
+   <section id="providers-delete" hidden><p id="providers-delete-name"></p><p class="dialog-copy">移除后，该供应商的配置和本机保存的密钥将被清除。已记录的检测历史会保留。</p></section>
+  </div>
+  <footer class="dialog-actions modal-footer">
+   <p class="modal-error" id="providers-error" role="alert" hidden></p>
+   <button class="button" type="button" id="providers-back" data-provider-op="back">完成</button>
+   <button class="button primary" type="button" id="providers-add" data-provider-op="add"><img class="icon" src="/icons/plus.svg" alt="">添加供应商</button>
+   <button class="button primary" type="submit" id="providers-save" hidden>保存供应商</button>
+   <button class="button" type="button" id="providers-remove" data-provider-op="remove" hidden>确认移除</button>
+  </footer>
+ </form>
+</dialog>
+<div id="timeline-tooltip" class="timeline-tooltip hidden" role="tooltip"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+</body></html>

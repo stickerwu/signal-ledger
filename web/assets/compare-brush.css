@@ -1,0 +1,59 @@
+#compare-brush {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: pointer;
+  isolation: isolate;
+}
+#compare-brush canvas {
+  position: absolute;
+  top: 10px;
+  height: 24px;
+  /* A faint rail marks the entire selectable period, including empty days. */
+  background: repeating-linear-gradient(to right, #eff1f6 0 6px, transparent 6px 8px) left center / 100% 14px no-repeat;
+  pointer-events: none;
+}
+#compare-brush [role=slider] {
+  position: absolute;
+  inset-block: 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid #5652eb;
+  background: #fff;
+  color: #514beb;
+  touch-action: none;
+  cursor: ew-resize;
+}
+#compare-brush .brush-window {
+  border-radius: 0;
+  border-color: #c8c8fb;
+  border-inline: none;
+  background: rgb(98 92 245 / 8%);
+  cursor: grab;
+  touch-action: pan-y;
+}
+#compare-brush .brush-window:active { cursor: grabbing; }
+#compare-brush .brush-window[aria-disabled=true] { cursor: default; }
+#compare-brush .brush-start::before,
+#compare-brush .brush-end::before {
+  content: '';
+  box-sizing: border-box;
+  display: block;
+  width: 6px;
+  height: 16px;
+  margin: 10px auto;
+  border-inline: 2px solid;
+}
+#compare-brush [role=slider]:hover { background-color: #f3f3ff; }
+#compare-brush .brush-window:hover { background-color: rgb(98 92 245 / 12%); }
+#compare-brush [role=slider]:focus-visible {
+  outline: 2px solid #514beb;
+  outline-offset: 2px;
+  z-index: 1;
+}
+@media (forced-colors: active) {
+  #compare-brush .brush-window { border-color: Highlight; }
+}

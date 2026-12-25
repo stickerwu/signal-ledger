@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bin binary
+*.wasm binary
+*.png binary
+*.ico binary
+*.icns binary
+vendor/** -text whitespace=cr-at-eol

@@ -1,0 +1,3 @@
+# Build only. The packaged application includes its Python runtime.
+pyinstaller==6.22.3
+certifi==2026.11.20
