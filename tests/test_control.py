@@ -27,7 +27,18 @@ class PortSelectionTests(unittest.TestCase):
             with patch.object(run,'DEFAULT_PORTS',ports),run.bind_dashboard(None,None) as server:
                 self.assertNotIn(server.server_port,(*ports,0))
                 self.assertEqual(server.server_address[0],'127.0.0.1')
-                self.assertTrue(all(s.getsockopt(socket.SOL_SOCKET,socket.SO_ACCEPTCONN) for s in (first,second)))
+                # SO_ACCEPTCONN is not readable on Darwin. Check that both
+                # original listeners still receive connections on their ports.
+                for listener in (first,second):
+                    listener.settimeout(2)
+                    with socket.create_connection(listener.getsockname(),timeout=2) as client:
+                        accepted,address=listener.accept()
+                        with accepted:self.assertEqual(address,client.getsockname())
+
+    def test_loopback_startup_never_waits_for_reverse_dns(self):
+        with patch.object(socket,'getfqdn',side_effect=AssertionError('Unexpected DNS lookup')):
+            with run.bind_dashboard(None,0) as server:
+                self.assertEqual((server.server_name,server.server_port),server.server_address)
 
     def test_os_selected_port_skips_the_magpie_plugin(self):
         reserved=MagicMock(server_port=8761)
@@ -46,7 +57,8 @@ class PortSelectionTests(unittest.TestCase):
 class StartupTests(unittest.TestCase):
     def setUp(self):
         folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
-        self.root=Path(folder.name);(self.root/'data').mkdir()
+        # Match control.ROOT even when TEMP uses a symlink or a Windows 8.3 alias.
+        self.root=Path(folder.name).resolve();(self.root/'data').mkdir()
         self.enterContext(patch.object(control,'ROOT',self.root))
         self.spawn=self.enterContext(patch.object(control.subprocess,'Popen'))
         self.enterContext(patch.object(control.shutil,'which',return_value='node'))

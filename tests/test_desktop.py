@@ -78,7 +78,11 @@ class DesktopTests(unittest.TestCase):
         self.addCleanup(cleanup)
         lines = queue.Queue()
         threading.Thread(target=lambda: lines.put(self.proc.stdout.readline()), daemon=True).start()
-        line = lines.get(timeout=15).strip()
+        try:
+            line = lines.get(timeout=15).strip()
+        except queue.Empty:
+            files = sorted(f.name for f in self.data.iterdir())
+            self.fail(f'Desktop service did not report readiness: status={self.proc.poll()}, profile files={files}')
         self.assertRegex(line, rb'^SIGNAL_LEDGER_READY=\d+$')
         self.port = int(line.split(b'=')[1])
         self.assertNotIn(self.port, (0, self.gateway.server_port, 8761))

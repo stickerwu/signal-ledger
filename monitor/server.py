@@ -1,5 +1,6 @@
 import argparse,hashlib,json,mimetypes,secrets,time,urllib.parse,threading
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from socketserver import TCPServer
 from pathlib import Path
 from .domain import BANK_NAMES,MAX_PARALLEL_TARGETS
 from .targets import initial_options
@@ -27,6 +28,12 @@ class MonitorServer(ThreadingHTTPServer):
         if address[0]!='127.0.0.1':raise ValueError('This application only binds to 127.0.0.1')
         self.engine=engine;self.token=secrets.token_urlsafe(32)
         super().__init__(address,Handler)
+
+    def server_bind(self):
+        # The dashboard only accepts the numeric loopback address. HTTPServer's
+        # reverse DNS lookup can block readiness when the computer is offline.
+        TCPServer.server_bind(self)
+        self.server_name,self.server_port=self.server_address
 
 class Handler(BaseHTTPRequestHandler):
     server_version='ModelTraceLocal/1.0'
