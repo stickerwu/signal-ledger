@@ -64,6 +64,14 @@ def update_readme(text, tag):
     heading = re.compile(r'(?m)^## 下载与安装 · (v[0-9.]+)$')
     old, = heading.findall(text)
     require(number(tag) >= number(old), 'Refusing to move the download table backwards')
+    # Gitee's v0.1.2 quota fit every installer, but not the optional ARM64 tarball.
+    # Expand its explicit table marker before validating/advancing ordinary links.
+    archive = f'https://gitee.com/{REPO}/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-arm64.tar.gz'
+    mirror_link = f'[tar.gz]({archive})'
+    marker = '免安装版见 GitHub'
+    if old == 'v0.1.2' and marker in text:
+        require(text.count(marker) == 1 and archive not in text, 'Ambiguous Gitee portable link')
+        text = text.replace(marker, mirror_link)
     old_files = [*filenames(old), 'SHA256SUMS.txt']
     for host in HOSTS:
         prefix = f'https://{host}.com/{REPO}/releases/'
@@ -75,6 +83,9 @@ def update_readme(text, tag):
             require(text.count(source) == 1, f'Missing or duplicate link: {source}')
             target = filename.replace('Signal-Ledger-' + version(old) + '-', 'Signal-Ledger-' + new_version + '-')
             text = text.replace(source, f'{prefix}download/{tag}/{target}')
+    if tag == 'v0.1.2':
+        require(text.count(mirror_link) == 1, 'Missing Gitee portable entry')
+        text = text.replace(mirror_link, marker)
     return heading.sub('## 下载与安装 · ' + tag, text)
 
 

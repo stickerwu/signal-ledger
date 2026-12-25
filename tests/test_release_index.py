@@ -26,6 +26,26 @@ class DownloadTableTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             update_readme(self.doc.replace('SHA256SUMS.txt', 'missing.txt', 1), tag)
 
+    def test_portable_archive_on_github_only_survives_retries_and_next_release(self):
+        old = 'v0.1.1'
+        lines = ['## 下载与安装 · ' + old]
+        for host in HOSTS:
+            root = f'https://{host}.com/stickerwu/signal-ledger/releases/'
+            lines.append(root + 'tag/' + old)
+            for name in [*filenames(old), 'SHA256SUMS.txt']:
+                lines.append(f'[tar.gz]({root}download/{old}/{name})')
+        doc = update_readme('\n'.join(lines), 'v0.1.2')
+        self.assertEqual(doc.count('免安装版见 GitHub'), 1)
+        base = 'https://gitee.com/stickerwu/signal-ledger/releases/download/'
+        archive = base + 'v0.1.2/Signal-Ledger-0.1.2-linux-arm64.tar.gz'
+        self.assertNotIn(archive, doc)
+        self.assertIn(archive.replace('gitee.com', 'github.com'), doc)
+        self.assertIn(base + 'v0.1.2/Signal-Ledger-0.1.2-linux-arm64.deb', doc)
+        self.assertEqual(doc, update_readme(doc, 'v0.1.2'))
+        restored = update_readme(doc, 'v0.1.3')
+        self.assertIn(base + 'v0.1.3/Signal-Ledger-0.1.3-linux-arm64.tar.gz', restored)
+        self.assertNotIn('免安装版见 GitHub', restored)
+
     def test_mirror_mixup_does_not_change_readme(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

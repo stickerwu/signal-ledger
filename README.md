@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/stickerwu/signal-ledger/releases/tag/v0.1.0"><b>GitHub 下载</b></a> · <a href="https://gitee.com/stickerwu/signal-ledger/releases/tag/v0.1.0"><b>Gitee 下载</b></a> · <a href="docs/build.md">源码构建</a> · <a href="https://github.com/stickerwu/signal-ledger">GitHub</a> · <a href="https://gitee.com/stickerwu/signal-ledger">Gitee</a>
+  <a href="https://github.com/stickerwu/signal-ledger/releases/tag/v0.1.2"><b>GitHub 下载</b></a> · <a href="https://gitee.com/stickerwu/signal-ledger/releases/tag/v0.1.2"><b>Gitee 下载</b></a> · <a href="docs/build.md">源码构建</a> · <a href="https://github.com/stickerwu/signal-ledger">GitHub</a> · <a href="https://gitee.com/stickerwu/signal-ledger">Gitee</a>
 </p>
 
 **Signal Ledger** 是一款本地模型指纹观测工具。把同一个模型放到不同渠道一起测，沿时间线查看每轮最匹配的候选、概率和原始回答。可以临时对比一次，也可以只在线路异常时提高检测频率。
@@ -50,18 +50,18 @@
 
 不确定、失败或样本不足会打断连续恢复计数，单独出现时不会触发加测。手动和临时检测不参与恢复判定。关闭桌面应用会停止该实例的检测，重新打开时恢复已保存的计划。独立网页版有自己的数据目录，避免在两个实例重复开启同一计划。
 
-## 下载与安装 · v0.1.0
+## 下载与安装 · v0.1.2
 
 按系统和处理器选择一行，从 GitHub 或 Gitee 下载即可。两个下载源的文件相同，已包含本机服务、Node.js 和两套评分器。
 
 | 系统与架构 | GitHub | Gitee |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [EXE](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-windows-x64-setup.exe) | [EXE](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-windows-x64-setup.exe) |
-| macOS · Apple Silicon | [ARM64 ZIP](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-macos-arm64.zip) | [ARM64 ZIP](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-macos-arm64.zip) |
-| macOS · Intel | [x64 ZIP](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-macos-x64.zip) | [x64 ZIP](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-macos-x64.zip) |
-| Ubuntu / WSLg · x64 (x86_64) | [DEB](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-amd64.deb) · [tar.gz](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-x64.tar.gz) | [DEB](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-amd64.deb) · [tar.gz](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-x64.tar.gz) |
-| Ubuntu / WSLg · ARM64 (aarch64) | [DEB](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-arm64.deb) · [tar.gz](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-arm64.tar.gz) | [DEB](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-arm64.deb) · [tar.gz](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/Signal-Ledger-0.1.0-linux-arm64.tar.gz) |
-| 文件校验 | [SHA-256 清单](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.0/SHA256SUMS.txt) | [SHA-256 清单](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.0/SHA256SUMS.txt) |
+| Windows 10 / 11 · x64 | [EXE](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-windows-x64-setup.exe) | [EXE](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-windows-x64-setup.exe) |
+| macOS · Apple Silicon | [ARM64 ZIP](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-arm64.zip) | [ARM64 ZIP](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-arm64.zip) |
+| macOS · Intel | [x64 ZIP](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-x64.zip) | [x64 ZIP](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-x64.zip) |
+| Ubuntu / WSLg · x64 (x86_64) | [DEB](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-amd64.deb) · [tar.gz](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-x64.tar.gz) | [DEB](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-amd64.deb) · [tar.gz](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-x64.tar.gz) |
+| Ubuntu / WSLg · ARM64 (aarch64) | [DEB](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-arm64.deb) · [tar.gz](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-arm64.tar.gz) | [DEB](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-arm64.deb) · 免安装版见 GitHub |
+| 文件校验 | [SHA-256 清单](https://github.com/stickerwu/signal-ledger/releases/download/v0.1.2/SHA256SUMS.txt) | [SHA-256 清单](https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/SHA256SUMS.txt) |
 
 - **Windows**：直接运行 EXE，需要 WebView2。安装包未作发行者签名。
 - **macOS 13.5+**：解压 ZIP，将 Signal Ledger.app 拖入「应用程序」。应用采用临时签名，未经 Apple 公证。

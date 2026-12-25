@@ -1,4 +1,26 @@
 {
-  "version": "0.1.0",
-  "platforms": {}
+  "version": "0.1.2",
+  "notes": "Signal Ledger v0.1.2 已发布。更新后可继续使用本机的检测计划和历史记录。",
+  "platforms": {
+    "windows-x86_64": {
+      "url": "https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-windows-x64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUNE1FTXd0TWV5Y0htUCtqb3JvaFBKaXdRamlnVzdsNlIzUm05UUNFa1BYMzJQaS9VVWUxTExxbCtRbWFHSXdQWENHWjVOaVY5UHJtSVN3U2p3RWVFZVpUWWI0a3JXV3drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTk5OTIwCWZpbGU6U2lnbmFsLUxlZGdlci0wLjEuMi13aW5kb3dzLXg2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMgpUWFd1Y0ZLYi82cENMNDJWdTZLcXM4WlZoV3EydUhyV0hTY3JXZWR0ekhWbkU1WjBxdlJvZ1JiSEpTVFByWnFpdDVScUdxTjRkbWdYMGVtVVlNZUxCdz09Cg=="
+    },
+    "darwin-aarch64": {
+      "url": "https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-arm64.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUNE1FTXd0TWV5Y0JKa0puejBMU2JEOG5JWkdybngwRnZabVR3VnpESlJCYno3TFg0UmpCbm1kanVGb2V6YUNPOGRCeDVxREZvZWZXMFNPZFNucHRLY21KNllrQWlxMGc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTk5OTIwCWZpbGU6U2lnbmFsLUxlZGdlci0wLjEuMi1tYWNvcy1hcm02NC5hcHAudGFyLmd6CXZlcnNpb246MC4xLjIKOWp0YzYwOHk5WnZESkc5QXBaNzZoNExHM0tNcHZWUFo0dktZcGlpMUpDR21FcTR1d2U3NTUrRXI0bHlHc1FoRkx6eWtjSHVDa3pKdXFJUTlXdEFQRFE9PQo="
+    },
+    "darwin-x86_64": {
+      "url": "https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-macos-x64.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUNE1FTXd0TWV5Y0tYeldYTER5bHZaeit1SWxvbkNnMFl6RlgvOEdvVWN1ak94bUJNa3ZkRjBWL2wvTmNGOC95NVg0YUlYNzdDdGtxOWxGbzlZTE5IRUVNb2lIWmsyWVFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTk5OTIxCWZpbGU6U2lnbmFsLUxlZGdlci0wLjEuMi1tYWNvcy14NjQuYXBwLnRhci5negl2ZXJzaW9uOjAuMS4yCmJPNkJtSUcxUUpsdDlSdy8xbjhJNWtJSTFhMEtxQ2o1UDhQdHc1cmNmbDgzNGZaa1U3a0puVC9aeEdQVWl6aDVUNlNSN0M0T1BoUG80c1VGcWNkZUJ3PT0K"
+    },
+    "linux-x86_64": {
+      "url": "https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-amd64.deb",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUNE1FTXd0TWV5Y0YvYStQbTZuaHRVdHVEdG9ZUkRTcWd6bnlGbTlYY05UN21hU2pidUJ3bUh3MG9BWlc5K29GUUh6b2ZEOVo3bzkyYnZVZ3d4WFdLcytQbHBoRVNPOFFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTk5OTIxCWZpbGU6U2lnbmFsLUxlZGdlci0wLjEuMi1saW51eC1hbWQ2NC5kZWIJdmVyc2lvbjowLjEuMgpxVkh6d1Q4aWVEQlI5Zzlpbk1UcGMzWmJyQnFuMnBYcko2WVZ6dHpmRTU1djdKd2pHSXpCYjFuSHRBZHdGUjZqem4xNkVIUkRGV1JTYkVsSnB2aCtCQT09Cg=="
+    },
+    "linux-aarch64": {
+      "url": "https://gitee.com/stickerwu/signal-ledger/releases/download/v0.1.2/Signal-Ledger-0.1.2-linux-arm64.deb",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUNE1FTXd0TWV5Y0N1WjJpbStvQmx0dmN3NEY2V0VLNmo1ME5pZmtCRzYxd2JkOHJHVllOVU96d25HdHJKR2xseGkvMGpKa1JUTjQ3ekRpaVZtR0hCWVVDU1hkNk13NHdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MTk5OTIyCWZpbGU6U2lnbmFsLUxlZGdlci0wLjEuMi1saW51eC1hcm02NC5kZWIJdmVyc2lvbjowLjEuMgo2cXBVak5wVlI1R2ZNaStSdzZZRG9pZG9BT0puUThpRi93TkZnZzFWR20yTktibVptWHdzdnVUTUpBV2hURy9mRW1TWFJyYkFtRllVT2wvcmZjTmlEQT09Cg=="
+    }
+  }
 }
